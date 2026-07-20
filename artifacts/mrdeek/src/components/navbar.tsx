@@ -36,23 +36,30 @@ export default function Navbar() {
             <span className="block w-6 h-[2.5px] rounded-full transition-colors" style={{ background: '#d2202d' }} />
           </button>
 
-          {/* Center: MR. DEEK — fancy gradient + 3D shadow */}
+          {/* Center: MR. DEEK — KFC-style Bebas Neue */}
           <AdminPinDialog>
             <button className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
               <span
-                className="select-none font-black leading-none tracking-widest"
+                className="select-none leading-none"
                 style={{
-                  fontFamily: '"Arial Black", Impact, sans-serif',
-                  fontSize: '1.9rem',
-                  /* gradient fill via background-clip */
-                  background: 'linear-gradient(180deg, #fcee1d 0%, #f8a91c 55%, #fcee1d 100%)',
+                  fontFamily: '"Bebas Neue", "Arial Black", sans-serif',
+                  fontSize: '2.4rem',
+                  letterSpacing: '0.08em',
+                  /* Yellow-orange gradient fill */
+                  background: 'linear-gradient(175deg, #fcee1d 0%, #f8a91c 45%, #fcee1d 100%)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
-                  /* bold 3-D outline via multiple shadows */
-                  filter:
-                    'drop-shadow(0px 0px 1px #d2202d) drop-shadow(0px 1px 0px #d2202d) drop-shadow(1px 0px 0px #d2202d) drop-shadow(-1px 0px 0px #d2202d) drop-shadow(0px -1px 0px #d2202d) drop-shadow(2px 3px 0px #8a0e19)',
-                  letterSpacing: '0.06em',
+                  /* Multi-layer red 3-D outline — like KFC boldness */
+                  filter: [
+                    'drop-shadow(0   0   0px #d2202d)',
+                    'drop-shadow(0   1px 0px #d2202d)',
+                    'drop-shadow(1px 0   0px #d2202d)',
+                    'drop-shadow(-1px 0  0px #d2202d)',
+                    'drop-shadow(0  -1px 0px #d2202d)',
+                    'drop-shadow(2px 3px 0px #7a0b14)',
+                    'drop-shadow(3px 4px 6px rgba(0,0,0,0.3))',
+                  ].join(' '),
                 }}
               >
                 MR. DEEK
