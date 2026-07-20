@@ -4,7 +4,7 @@ import { useAppStore } from '@/store/app';
 import { useGetSettings } from '@workspace/api-client-react';
 import { SiInstagram } from 'react-icons/si';
 import { Plus, Minus } from 'lucide-react';
-import chickenLogo from '@assets/mrdeek-logo.jpg';
+import chickenLogo from '@assets/mrdeek-logo-clean.png';
 
 const ACCORDION_ITEMS = [
   { labelAr: 'القائمة', labelEn: 'Products', href: '/menu' },

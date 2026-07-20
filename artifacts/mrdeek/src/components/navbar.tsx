@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import bucketImg from '@assets/bucket-nobg.png';
-import chickenLogo from '@assets/mrdeek-logo.jpg';
+import chickenLogo from '@assets/mrdeek-logo-clean.png';
 import chickenPin from '@assets/chicken-mascot-nobg.png';
 import heroBurger from '../assets/hero-bg.jpg';
 import { useAppStore } from '@/store/app';

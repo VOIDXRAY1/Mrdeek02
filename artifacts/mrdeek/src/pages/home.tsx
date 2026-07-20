@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useGetSettings, useGetOffers } from '@workspace/api-client-react';
 import { useAppStore } from '@/store/app';
 import chickenMascot from '@assets/chicken-mascot-nobg.png';
-import chickenLogo from '@assets/mrdeek-logo.jpg';
+import chickenLogo from '@assets/mrdeek-logo-clean.png';
 import heroBg from '../assets/hero-bg.jpg';
 import { SiInstagram } from 'react-icons/si';
 import { Plus, Minus } from 'lucide-react';

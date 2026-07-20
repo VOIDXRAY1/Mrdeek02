@@ -1,4 +1,4 @@
-import chickenLogo from '@assets/mrdeek-logo.jpg';
+import chickenLogo from '@assets/mrdeek-logo-clean.png';
 import { useAppStore } from '@/store/app';
 import { MapPin, Phone } from 'lucide-react';
 import { useGetSettings } from '@workspace/api-client-react';
