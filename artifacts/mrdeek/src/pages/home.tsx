@@ -60,9 +60,10 @@ export default function Home() {
         <motion.img
           src={chickenMascot}
           alt="MR. DEEK mascot"
-          animate={{ y: [0, -10, 0] }}
+          animate={{ y: [0, -12, 0] }}
           transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
-          className={`absolute bottom-0 ${isAr ? 'left-4' : 'right-4'} h-36 sm:h-48 md:h-64 object-contain drop-shadow-2xl pointer-events-none select-none`}
+          className={`absolute bottom-0 ${isAr ? 'left-2 sm:left-6' : 'right-2 sm:right-6'} h-52 sm:h-64 md:h-80 object-contain pointer-events-none select-none`}
+          style={{ mixBlendMode: 'multiply' }}
         />
 
         {/* Slide dots */}

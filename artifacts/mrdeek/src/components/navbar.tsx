@@ -43,7 +43,7 @@ export default function Navbar() {
               <img
                 src={mrdeekTextLogo}
                 alt="MR. DEEK"
-                className="h-11 object-contain select-none"
+                className="h-16 object-contain select-none"
               />
             </button>
           </AdminPinDialog>
