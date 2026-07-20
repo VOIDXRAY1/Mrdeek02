@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
@@ -47,42 +47,43 @@
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 0%;
-  --border: 0 0% 90%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 0%;
-  --card-border: 0 0% 90%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 0%;
-  --popover-border: 0 0% 90%;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 100%;
+  --border: 0 0% 15%;
+  --card: 0 0% 9%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 0 0% 15%;
+  --popover: 0 0% 9%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 0 0% 15%;
   
   /* KFC Red #E4002B */
   --primary: 349 100% 45%;
   --primary-foreground: 0 0% 100%;
   
   /* Black / Dark Gray */
-  --secondary: 0 0% 9%;
+  --secondary: 0 0% 15%;
   --secondary-foreground: 0 0% 100%;
   
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 40%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 65%;
   
-  --accent: 0 0% 96%;
+  /* KFC Yellow / Gold #FFC72C */
+  --accent: 44 100% 59%;
   --accent-foreground: 0 0% 9%;
   
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   
-  --input: 0 0% 85%;
+  --input: 0 0% 20%;
   --ring: 349 100% 45%;
   
-  --app-font-sans: 'Inter', 'Cairo', sans-serif;
+  --app-font-sans: 'Rubik', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
-  --app-font-display: 'Anton', 'Cairo', sans-serif;
+  --app-font-display: 'Rubik', sans-serif;
   
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 }
 
 .dark {
@@ -105,8 +106,8 @@
   --muted: 0 0% 15%;
   --muted-foreground: 0 0% 65%;
   
-  --accent: 0 0% 15%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 44 100% 59%;
+  --accent-foreground: 0 0% 9%;
   
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
@@ -120,15 +121,22 @@
     @apply border-border;
   }
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased bg-background text-foreground overflow-x-hidden;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display tracking-tight uppercase;
   }
+  /* RTL specific overrides if any */
   [dir="rtl"] {
-    font-family: 'Cairo', sans-serif;
+    font-family: 'Rubik', sans-serif;
   }
-  [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3, [dir="rtl"] h4, [dir="rtl"] h5, [dir="rtl"] h6 {
-    font-family: 'Cairo', sans-serif;
-  }
+}
+
+/* Custom Utilities for cinematic feel */
+.text-shadow-strong {
+  text-shadow: 0 4px 24px rgba(0,0,0,0.8), 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.text-stroke {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
 }

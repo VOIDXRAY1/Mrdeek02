@@ -5,7 +5,13 @@ import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import Menu from '@/pages/menu';
 import Admin from '@/pages/admin';
+import Navbar from '@/components/navbar';
+import Footer from '@/components/footer';
+import FloatingSocials from '@/components/floating-socials';
+import CartFloatingButton from '@/components/cart-floating-button';
+import CartDrawer from '@/components/cart-drawer';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { useAppStore } from '@/store/app';
 
 const queryClient = new QueryClient();
 
@@ -21,12 +27,23 @@ function Router() {
 }
 
 function App() {
+  const { lang } = useAppStore();
+  
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
+        <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-white">
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Navbar />
+            <main className="flex-1 flex flex-col pt-16">
+              <Router />
+            </main>
+            <Footer />
+            <FloatingSocials />
+            <CartFloatingButton />
+            <CartDrawer />
+          </WouterRouter>
+        </div>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

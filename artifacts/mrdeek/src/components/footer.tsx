@@ -1,30 +1,20 @@
-import React from 'react';
-import { useLanguage } from '@/hooks/use-language';
-import { useGetSettings } from '@workspace/api-client-react';
+import mrdeekLogo from '@assets/mrdeek-logo.png';
+import { useAppStore } from '@/store/app';
 
-export function Footer() {
-  const { t } = useLanguage();
-  const { data: settings } = useGetSettings();
+export default function Footer() {
+  const { lang } = useAppStore();
+  const isAr = lang === 'ar';
 
   return (
-    <footer className="bg-secondary text-secondary-foreground py-12 border-t-8 border-primary">
-      <div className="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div className="text-center md:text-left">
-          <h2 className="font-display text-4xl uppercase tracking-tighter mb-2">
-            <span className="text-primary">MR.</span> DEEK
-          </h2>
-          <p className="text-muted-foreground font-sans font-medium">
-            {settings ? t(settings.restaurantNameAr, settings.restaurantNameEn) : 'Mr. Deek'}
-          </p>
-          <p className="text-muted-foreground font-sans text-sm mt-1">
-            {settings ? settings.branchAddress : 'Zefta, South Lebanon'}
-          </p>
-        </div>
-
-        <div className="flex gap-4 opacity-80 text-sm font-sans">
-          <span>&copy; {new Date().getFullYear()} Mr. Deek.</span>
-          <span>{t('جميع الحقوق محفوظة', 'All rights reserved')}</span>
-        </div>
+    <footer className="bg-black text-white py-16 border-t border-border mt-auto">
+      <div className="container mx-auto px-4 flex flex-col items-center">
+        <img src={mrdeekLogo} alt="MR. DEEK" className="h-20 mb-8 grayscale hover:grayscale-0 transition-all duration-500 cursor-pointer" />
+        <p className="text-xl font-display uppercase tracking-widest text-muted-foreground/80 text-center mb-8">
+          {isAr ? 'مقرمش. حار. لا يُقاوَم.' : 'CRISPY. SPICY. IRRESISTIBLE.'}
+        </p>
+        <p className="text-muted-foreground/40 text-sm font-medium">
+          © {new Date().getFullYear()} MR. DEEK. {isAr ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+        </p>
       </div>
     </footer>
   );

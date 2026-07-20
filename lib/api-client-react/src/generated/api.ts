@@ -27,11 +27,15 @@ import type {
   CategoryInput,
   CategoryUpdate,
   GetMenuItemsParams,
+  GetOffersParams,
   HealthStatus,
   MenuItem,
   MenuItemInput,
   MenuItemUpdate,
   MenuSummary,
+  Offer,
+  OfferInput,
+  OfferUpdate,
   Settings,
   SettingsUpdate
 } from './api.schemas';
@@ -804,6 +808,304 @@ export const useDeleteMenuItem = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteMenuItemMutationOptions(options));
+    }
+
+export const getGetOffersUrl = (params?: GetOffersParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/offers?${stringifiedParams}` : `/api/offers`
+}
+
+/**
+ * @summary List all offers
+ */
+export const getOffers = async (params?: GetOffersParams, options?: RequestInit): Promise<Offer[]> => {
+
+  return customFetch<Offer[]>(getGetOffersUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOffersQueryKey = (params?: GetOffersParams,) => {
+    return [
+    `/api/offers`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOffersQueryOptions = <TData = Awaited<ReturnType<typeof getOffers>>, TError = ErrorType<unknown>>(params?: GetOffersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOffers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOffersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOffers>>> = ({ signal }) => getOffers(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOffers>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOffersQueryResult = NonNullable<Awaited<ReturnType<typeof getOffers>>>
+export type GetOffersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all offers
+ */
+
+export function useGetOffers<TData = Awaited<ReturnType<typeof getOffers>>, TError = ErrorType<unknown>>(
+ params?: GetOffersParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOffers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOffersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateOfferUrl = () => {
+
+
+
+
+  return `/api/offers`
+}
+
+/**
+ * @summary Create an offer
+ */
+export const createOffer = async (offerInput: OfferInput, options?: RequestInit): Promise<Offer> => {
+
+  return customFetch<Offer>(getCreateOfferUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(offerInput)
+  }
+);}
+
+
+
+
+
+export const getCreateOfferMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOffer>>, TError,{data: BodyType<OfferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOffer>>, TError,{data: BodyType<OfferInput>}, TContext> => {
+
+const mutationKey = ['createOffer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOffer>>, {data: BodyType<OfferInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOffer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOfferMutationResult = NonNullable<Awaited<ReturnType<typeof createOffer>>>
+    export type CreateOfferMutationBody = BodyType<OfferInput>
+    export type CreateOfferMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create an offer
+ */
+export const useCreateOffer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOffer>>, TError,{data: BodyType<OfferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createOffer>>,
+        TError,
+        {data: BodyType<OfferInput>},
+        TContext
+      > => {
+      return useMutation(getCreateOfferMutationOptions(options));
+    }
+
+export const getUpdateOfferUrl = (id: number,) => {
+
+
+
+
+  return `/api/offers/${id}`
+}
+
+/**
+ * @summary Update an offer
+ */
+export const updateOffer = async (id: number,
+    offerUpdate: OfferUpdate, options?: RequestInit): Promise<Offer> => {
+
+  return customFetch<Offer>(getUpdateOfferUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(offerUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateOfferMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOffer>>, TError,{id: number;data: BodyType<OfferUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOffer>>, TError,{id: number;data: BodyType<OfferUpdate>}, TContext> => {
+
+const mutationKey = ['updateOffer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOffer>>, {id: number;data: BodyType<OfferUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOffer(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOfferMutationResult = NonNullable<Awaited<ReturnType<typeof updateOffer>>>
+    export type UpdateOfferMutationBody = BodyType<OfferUpdate>
+    export type UpdateOfferMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update an offer
+ */
+export const useUpdateOffer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOffer>>, TError,{id: number;data: BodyType<OfferUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateOffer>>,
+        TError,
+        {id: number;data: BodyType<OfferUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateOfferMutationOptions(options));
+    }
+
+export const getDeleteOfferUrl = (id: number,) => {
+
+
+
+
+  return `/api/offers/${id}`
+}
+
+/**
+ * @summary Delete an offer
+ */
+export const deleteOffer = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteOfferUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteOfferMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOffer>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOffer>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteOffer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOffer>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteOffer(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOfferMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOffer>>>
+
+    export type DeleteOfferMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete an offer
+ */
+export const useDeleteOffer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOffer>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOffer>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteOfferMutationOptions(options));
     }
 
 export const getGetSettingsUrl = () => {

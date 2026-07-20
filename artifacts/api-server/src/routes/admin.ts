@@ -11,11 +11,9 @@ async function getAdminPin(): Promise<string> {
 router.post("/login", async (req, res) => {
   try {
     const { pin } = req.body;
-    if (!pin) return res.status(400).json({ error: "PIN required" });
+    if (!pin) { res.status(400).json({ error: "PIN required" }); return; }
     const adminPin = await getAdminPin();
-    if (pin !== adminPin) {
-      return res.status(401).json({ error: "Invalid PIN" });
-    }
+    if (pin !== adminPin) { res.status(401).json({ error: "Invalid PIN" }); return; }
     (req.session as any).adminAuthenticated = true;
     res.json({ authenticated: true });
   } catch (err) {
@@ -25,9 +23,7 @@ router.post("/login", async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-  req.session.destroy(() => {
-    res.json({ success: true });
-  });
+  req.session.destroy(() => { res.json({ success: true }); });
 });
 
 router.get("/me", (req, res) => {

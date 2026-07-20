@@ -1,89 +1,142 @@
-import React from 'react';
-import { Link } from 'wouter';
-import { useLanguage } from '@/hooks/use-language';
-import { Button } from './ui/button';
-import { AdminPinDialog } from './admin-pin-dialog';
-import { Menu } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from './ui/dropdown-menu';
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import mrdeekLogo from '@assets/mrdeek-logo.png';
+import { useAppStore } from '@/store/app';
+import { Button } from '@/components/ui/button';
+import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { AdminPinDialog } from '@/components/admin-pin-dialog';
 
-export function Navbar() {
-  const { language, toggleLanguage, t } = useLanguage();
+export default function Navbar() {
+  const [location] = useLocation();
+  const { lang, setLang } = useAppStore();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const isAr = lang === 'ar';
+
+  const navLinks = [
+    { href: '/', labelAr: 'الرئيسية', labelEn: 'Home' },
+    { href: '/menu', labelAr: 'القائمة', labelEn: 'Menu' },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-secondary border-b border-black">
-      <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-        
-        {/* Logo Section - KFC Red Area */}
-        <div className="flex-shrink-0 h-full flex items-center relative z-10">
-          <div className="absolute inset-y-0 -inset-x-4 bg-primary -z-10 skew-x-[-10deg] hidden md:block"></div>
+    <nav className="fixed top-0 left-0 right-0 h-16 bg-black border-b border-primary/20 z-40">
+      <div className="container mx-auto px-4 h-full flex items-center justify-between">
+        <div className="flex items-center gap-6">
           <AdminPinDialog>
-            <div className="font-display font-black text-3xl text-white tracking-tight uppercase flex items-center gap-2 cursor-pointer md:px-4">
-              <span className="text-primary md:text-white">MR.</span>
-              <span className="text-white">DEEK</span>
-            </div>
+            <img src={mrdeekLogo} alt="MR. DEEK" className="h-10 object-contain hover:scale-105 transition-transform" />
           </AdminPinDialog>
-        </div>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-8 font-display uppercase tracking-widest text-lg">
-          <Link href="/" className="text-white hover:text-primary transition-colors">
-            {t('الرئيسية', 'Home')}
-          </Link>
-          <Link href="/menu" className="text-white hover:text-primary transition-colors">
-            {t('القائمة', 'Menu')}
-          </Link>
-        </nav>
-
-        {/* Actions */}
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={toggleLanguage}
-            className="text-white hover:text-primary transition-colors font-display font-bold px-2 py-1"
-          >
-            {language === 'ar' ? 'EN' : 'ع'}
-          </button>
           
-          <div className="hidden md:block">
-            <Button size="lg" className="text-lg shadow-xl shadow-primary/20">
-              {t('اطلب الآن', 'Order Now')}
-            </Button>
-          </div>
-
-          {/* Mobile Menu */}
-          <div className="md:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-white hover:text-primary hover:bg-transparent">
-                  <Menu className="h-8 w-8" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align={language === 'ar' ? "start" : "end"} className="w-48 bg-secondary border-black">
-                <Link href="/">
-                  <DropdownMenuItem className="text-white font-display text-lg uppercase cursor-pointer focus:bg-primary focus:text-white">
-                    {t('الرئيسية', 'Home')}
-                  </DropdownMenuItem>
-                </Link>
-                <Link href="/menu">
-                  <DropdownMenuItem className="text-white font-display text-lg uppercase cursor-pointer focus:bg-primary focus:text-white">
-                    {t('القائمة', 'Menu')}
-                  </DropdownMenuItem>
-                </Link>
-                <div className="p-2">
-                  <Button className="w-full text-lg shadow-xl">
-                    {t('اطلب الآن', 'Order Now')}
-                  </Button>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="hidden md:flex items-center gap-6">
+            {navLinks.map((link) => (
+              <Link 
+                key={link.href} 
+                href={link.href}
+                className={`font-bold text-lg transition-colors ${
+                  location === link.href ? 'text-primary' : 'text-white hover:text-primary/80'
+                }`}
+              >
+                {isAr ? link.labelAr : link.labelEn}
+              </Link>
+            ))}
           </div>
         </div>
 
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center bg-secondary rounded-full p-1 border border-border">
+            <button
+              onClick={() => setLang('ar')}
+              className={`px-3 py-1 text-sm font-bold rounded-full transition-colors ${
+                lang === 'ar' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'
+              }`}
+            >
+              AR
+            </button>
+            <button
+              onClick={() => setLang('en')}
+              className={`px-3 py-1 text-sm font-bold rounded-full transition-colors ${
+                lang === 'en' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <Link href="/menu" className="hidden md:flex">
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold uppercase text-lg rounded-sm tracking-wide">
+              {isAr ? 'اطلب الآن' : 'Order Now'}
+            </Button>
+          </Link>
+
+          <button 
+            className="md:hidden text-white p-2"
+            onClick={() => setIsMobileMenuOpen(true)}
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
       </div>
-    </header>
+
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed inset-0 bg-black/95 z-50 flex flex-col pt-20 px-6"
+            dir={isAr ? 'rtl' : 'ltr'}
+          >
+            <button 
+              className="absolute top-4 right-4 text-white p-2"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              <X className="w-8 h-8" />
+            </button>
+
+            <div className="flex flex-col gap-6 mt-8">
+              {navLinks.map((link) => (
+                <Link 
+                  key={link.href} 
+                  href={link.href}
+                  className={`text-4xl font-black uppercase transition-colors ${
+                    location === link.href ? 'text-primary' : 'text-white'
+                  }`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  {isAr ? link.labelAr : link.labelEn}
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-auto mb-12 flex flex-col gap-6">
+              <div className="flex items-center gap-4 bg-secondary w-fit rounded-full p-1 border border-border">
+                <button
+                  onClick={() => setLang('ar')}
+                  className={`px-6 py-2 text-lg font-bold rounded-full transition-colors ${
+                    lang === 'ar' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'
+                  }`}
+                >
+                  العربية
+                </button>
+                <button
+                  onClick={() => setLang('en')}
+                  className={`px-6 py-2 text-lg font-bold rounded-full transition-colors ${
+                    lang === 'en' ? 'bg-primary text-white' : 'text-muted-foreground hover:text-white'
+                  }`}
+                >
+                  English
+                </button>
+              </div>
+
+              <Link href="/menu" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button className="w-full bg-primary text-white h-14 text-xl font-black uppercase rounded-sm">
+                  {isAr ? 'اطلب الآن' : 'Order Now'}
+                </Button>
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
   );
 }

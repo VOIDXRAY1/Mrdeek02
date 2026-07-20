@@ -26,6 +26,20 @@ export const menuItemsTable = pgTable("menu_items", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const offersTable = pgTable("offers", {
+  id: serial("id").primaryKey(),
+  titleAr: text("title_ar").notNull(),
+  titleEn: text("title_en").notNull(),
+  descriptionAr: text("description_ar"),
+  descriptionEn: text("description_en"),
+  price: integer("price"),
+  badgeText: text("badge_text"),
+  imageUrl: text("image_url"),
+  active: boolean("active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const settingsTable = pgTable("settings", {
   id: serial("id").primaryKey(),
   whatsappNumber: text("whatsapp_number").notNull().default("76610104"),
@@ -40,11 +54,14 @@ export const settingsTable = pgTable("settings", {
 
 export const insertCategorySchema = createInsertSchema(categoriesTable).omit({ id: true, createdAt: true });
 export const insertMenuItemSchema = createInsertSchema(menuItemsTable).omit({ id: true, createdAt: true });
+export const insertOfferSchema = createInsertSchema(offersTable).omit({ id: true, createdAt: true });
 export const insertSettingsSchema = createInsertSchema(settingsTable).omit({ id: true, updatedAt: true });
 
 export type Category = typeof categoriesTable.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type MenuItem = typeof menuItemsTable.$inferSelect;
 export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
+export type Offer = typeof offersTable.$inferSelect;
+export type InsertOffer = z.infer<typeof insertOfferSchema>;
 export type Settings = typeof settingsTable.$inferSelect;
 export type InsertSettings = z.infer<typeof insertSettingsSchema>;

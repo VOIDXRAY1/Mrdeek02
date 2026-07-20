@@ -210,6 +210,103 @@ export const DeleteMenuItemResponse = zod.void()
 
 
 /**
+ * @summary List all offers
+ */
+export const GetOffersQueryParams = zod.object({
+  "activeOnly": zod.coerce.boolean().optional()
+})
+
+export const GetOffersResponseItem = zod.object({
+  "id": zod.number(),
+  "titleAr": zod.string(),
+  "titleEn": zod.string(),
+  "descriptionAr": zod.string().nullish(),
+  "descriptionEn": zod.string().nullish(),
+  "price": zod.number().nullish(),
+  "badgeText": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "active": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string()
+})
+export const GetOffersResponse = zod.array(GetOffersResponseItem)
+
+
+/**
+ * @summary Create an offer
+ */
+export const CreateOfferBody = zod.object({
+  "titleAr": zod.string(),
+  "titleEn": zod.string(),
+  "descriptionAr": zod.string().optional(),
+  "descriptionEn": zod.string().optional(),
+  "price": zod.number().optional(),
+  "badgeText": zod.string().optional(),
+  "imageUrl": zod.string().optional(),
+  "active": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
+})
+
+export const CreateOfferResponse = zod.object({
+  "id": zod.number(),
+  "titleAr": zod.string(),
+  "titleEn": zod.string(),
+  "descriptionAr": zod.string().nullish(),
+  "descriptionEn": zod.string().nullish(),
+  "price": zod.number().nullish(),
+  "badgeText": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "active": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Update an offer
+ */
+export const UpdateOfferParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateOfferBody = zod.object({
+  "titleAr": zod.string().optional(),
+  "titleEn": zod.string().optional(),
+  "descriptionAr": zod.string().optional(),
+  "descriptionEn": zod.string().optional(),
+  "price": zod.number().optional(),
+  "badgeText": zod.string().optional(),
+  "imageUrl": zod.string().optional(),
+  "active": zod.boolean().optional(),
+  "sortOrder": zod.number().optional()
+})
+
+export const UpdateOfferResponse = zod.object({
+  "id": zod.number(),
+  "titleAr": zod.string(),
+  "titleEn": zod.string(),
+  "descriptionAr": zod.string().nullish(),
+  "descriptionEn": zod.string().nullish(),
+  "price": zod.number().nullish(),
+  "badgeText": zod.string().nullish(),
+  "imageUrl": zod.string().nullish(),
+  "active": zod.boolean(),
+  "sortOrder": zod.number(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Delete an offer
+ */
+export const DeleteOfferParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteOfferResponse = zod.void()
+
+
+/**
  * @summary Get restaurant settings
  */
 export const GetSettingsResponse = zod.object({

@@ -9,15 +9,11 @@ servers:
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: categories
-    description: Menu categories
   - name: menuItems
-    description: Menu items
+  - name: offers
   - name: settings
-    description: Restaurant settings
   - name: admin
-    description: Admin authentication
 paths:
   /healthz:
     get:
@@ -58,7 +54,7 @@ paths:
               $ref: "#/components/schemas/CategoryInput"
       responses:
         "201":
-          description: Created category
+          description: Created
           content:
             application/json:
               schema:
@@ -83,7 +79,7 @@ paths:
               $ref: "#/components/schemas/CategoryUpdate"
       responses:
         "200":
-          description: Updated category
+          description: Updated
           content:
             application/json:
               schema:
@@ -139,7 +135,7 @@ paths:
               $ref: "#/components/schemas/MenuItemInput"
       responses:
         "201":
-          description: Created menu item
+          description: Created
           content:
             application/json:
               schema:
@@ -152,7 +148,7 @@ paths:
       summary: Get menu summary stats
       responses:
         "200":
-          description: Menu summary
+          description: Summary
           content:
             application/json:
               schema:
@@ -177,7 +173,7 @@ paths:
               $ref: "#/components/schemas/MenuItemUpdate"
       responses:
         "200":
-          description: Updated menu item
+          description: Updated
           content:
             application/json:
               schema:
@@ -186,6 +182,82 @@ paths:
       operationId: deleteMenuItem
       tags: [menuItems]
       summary: Delete a menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /offers:
+    get:
+      operationId: getOffers
+      tags: [offers]
+      summary: List all offers
+      parameters:
+        - name: activeOnly
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Offer"
+    post:
+      operationId: createOffer
+      tags: [offers]
+      summary: Create an offer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+
+  /offers/{id}:
+    patch:
+      operationId: updateOffer
+      tags: [offers]
+      summary: Update an offer
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfferUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offer"
+    delete:
+      operationId: deleteOffer
+      tags: [offers]
+      summary: Delete an offer
       parameters:
         - name: id
           in: path
@@ -220,7 +292,7 @@ paths:
               $ref: "#/components/schemas/SettingsUpdate"
       responses:
         "200":
-          description: Updated settings
+          description: Updated
           content:
             application/json:
               schema:
@@ -436,6 +508,78 @@ components:
                 type: integer
             required: [categoryId, categoryNameAr, categoryNameEn, count]
       required: [totalItems, totalCategories, featuredItems, categoryCounts]
+
+    Offer:
+      type: object
+      properties:
+        id:
+          type: integer
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: ["string", "null"]
+        descriptionEn:
+          type: ["string", "null"]
+        price:
+          type: ["integer", "null"]
+        badgeText:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, titleAr, titleEn, active, sortOrder, createdAt]
+
+    OfferInput:
+      type: object
+      properties:
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        price:
+          type: integer
+        badgeText:
+          type: string
+        imageUrl:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
+      required: [titleAr, titleEn]
+
+    OfferUpdate:
+      type: object
+      properties:
+        titleAr:
+          type: string
+        titleEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        price:
+          type: integer
+        badgeText:
+          type: string
+        imageUrl:
+          type: string
+        active:
+          type: boolean
+        sortOrder:
+          type: integer
 
     Settings:
       type: object

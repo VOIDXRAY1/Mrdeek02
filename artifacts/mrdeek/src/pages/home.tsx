@@ -1,174 +1,170 @@
-import React from 'react';
-import { useLanguage } from '@/hooks/use-language';
-import { useGetCategories, useGetMenuItems } from '@workspace/api-client-react';
-import { Navbar } from '@/components/navbar';
-import { Footer } from '@/components/footer';
-import { FloatingSocials } from '@/components/floating-socials';
-import { Button } from '@/components/ui/button';
-import { Link } from 'wouter';
-import { formatPrice } from '@/lib/format';
-import heroBucketPath from '@assets/generated_images/hero-bucket.jpg';
-import dealWrapPath from '@assets/generated_images/deal-wrap.jpg';
-import dealBoxPath from '@assets/generated_images/deal-box.jpg';
-import dealWingsPath from '@assets/generated_images/deal-wings.jpg';
 import { motion } from 'framer-motion';
+import { Link } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { useGetOffers } from '@workspace/api-client-react';
+import { useAppStore } from '@/store/app';
+import heroBg from '../assets/hero-bg.jpg';
 
 export default function Home() {
-  const { t, language } = useLanguage();
-  const { data: categories } = useGetCategories();
-  const { data: featuredItems } = useGetMenuItems({ available: true });
+  const { lang } = useAppStore();
+  const isAr = lang === 'ar';
+  
+  const { data: offers } = useGetOffers({ params: { activeOnly: true } });
 
-  const featured = featuredItems?.filter(i => i.featured).slice(0, 4) || [];
+  // Fallback hero if generation hasn't completed or has an issue
+  const heroImage = heroBg;
 
   return (
-    <div className={`min-h-[100dvh] flex flex-col bg-background`} dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      <Navbar />
+    <div className="flex flex-col">
+      {/* Hero Section */}
+      <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0">
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/90 z-10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+          <img 
+            src={heroImage} 
+            alt="Fried Chicken" 
+            className="w-full h-full object-cover scale-105"
+          />
+        </div>
 
-      <main className="flex-1">
-        {/* HERO SECTION - Massive, bold, KFC energy */}
-        <section className="relative h-[85vh] md:h-[90vh] bg-black overflow-hidden flex items-center">
-          <div className="absolute inset-0 z-0">
-            <img 
-              src={heroBucketPath} 
-              alt="Crispy Fried Chicken" 
-              className="w-full h-full object-cover opacity-60 mix-blend-luminosity scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-transparent md:w-2/3"></div>
-          </div>
-
-          <div className="container mx-auto px-4 relative z-10">
-            <motion.div 
+        {/* Content */}
+        <div className="container mx-auto px-4 relative z-20 flex flex-col items-center text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, staggerChildren: 0.2 }}
+            className="flex flex-col items-center"
+          >
+            <motion.h1 
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="max-w-4xl"
+              className="text-6xl md:text-8xl lg:text-[10rem] font-black uppercase italic tracking-tighter leading-none mb-6 text-shadow-strong"
             >
-              <h1 className="text-white text-7xl md:text-9xl lg:text-[10rem] font-display uppercase leading-[0.85] tracking-tighter drop-shadow-2xl">
-                {t('مقرمش.', 'CRISPY.')}<br />
-                <span className="text-primary">{t('حار.', 'SPICY.')}</span><br />
-                {t('لذيذ.', 'TASTY.')}
-              </h1>
-              <p className="mt-8 text-xl md:text-3xl text-gray-300 font-sans font-bold max-w-2xl">
-                {t('أفضل دجاج مقلي في زفتا. طعم لا يقاوم، قرمشة تسحر الحواس.', 'The best fried chicken in Zefta. Irresistible taste, mind-blowing crunch.')}
-              </p>
-              
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link href="/menu">
-                  <Button size="xl" className="text-2xl shadow-primary/50 shadow-2xl hover:scale-105 transition-transform">
-                    {t('شاهد القائمة', 'VIEW MENU')}
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* PROMO CARDS - 3 Up Grid */}
-        <section className="py-20 bg-secondary relative z-20 -mt-10 mx-4 md:mx-10 rounded-2xl shadow-2xl overflow-hidden border-4 border-primary">
-          <div className="container mx-auto px-4">
-            <h2 className="text-white text-5xl md:text-7xl font-display uppercase tracking-tight mb-12 text-center">
-              {t('عروض نار', 'HOT DEALS')}
-            </h2>
+              <span className="text-white block">{isAr ? 'مقرمش.' : 'CRISPY.'}</span>
+              <span className="text-primary block">{isAr ? 'حار.' : 'SPICY.'}</span>
+              <span className="text-white block">{isAr ? 'لا يُقاوَم.' : 'IRRESISTIBLE.'}</span>
+            </motion.h1>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                { img: dealWrapPath, titleAr: 'وجبة راب التوفير', titleEn: 'WRAP SAVER MEAL', price: 450000 },
-                { img: dealBoxPath, titleAr: 'بوكس الديك', titleEn: 'DEEK BOX', price: 850000 },
-                { img: dealWingsPath, titleAr: 'أجنحة نار', titleEn: 'FIRE WINGS', price: 550000 },
-              ].map((deal, i) => (
-                <motion.div 
-                  key={i}
-                  initial={{ opacity: 0, y: 30 }}
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mb-10"
+            >
+              {isAr 
+                ? 'أفضل دجاج مقلي في زفتا والجنوب. جرب الطعم الأصلي الذي لا يُنسى.' 
+                : 'The best fried chicken in Zefta and the South. Taste the unforgettable original flavor.'}
+            </motion.p>
+            
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.8, type: 'spring' }}
+            >
+              <Link href="/menu">
+                <Button className="h-16 px-12 text-2xl font-black uppercase rounded-sm bg-primary hover:bg-primary/90 text-white shadow-[0_0_40px_-10px_rgba(228,0,43,0.8)] hover:scale-105 transition-all">
+                  {isAr ? 'اكتشف القائمة' : 'Explore Menu'}
+                </Button>
+              </Link>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Marquee */}
+      <div className="bg-primary overflow-hidden py-4 border-y border-red-800">
+        <motion.div 
+          className="whitespace-nowrap flex"
+          animate={{ x: isAr ? ['100%', '-100%'] : ['-100%', '100%'] }}
+          transition={{ repeat: Infinity, ease: 'linear', duration: 20 }}
+        >
+          {Array.from({ length: 20 }).map((_, i) => (
+            <span key={i} className="text-2xl font-black uppercase mx-4 text-black">
+              {isAr ? 'مقرمش × حار × لذيذ × MR. DEEK × زفتا ×' : 'CRISPY × SPICY × TASTY × MR. DEEK × ZEFTA ×'}
+            </span>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* Offers Section */}
+      {offers && offers.length > 0 && (
+        <section className="py-24 bg-background">
+          <div className="container mx-auto px-4">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-16 text-center"
+            >
+              <h2 className="text-5xl md:text-7xl font-black uppercase italic text-white mb-4">
+                {isAr ? 'عروض ناااار' : 'HOT OFFERS'}
+              </h2>
+              <div className="w-24 h-2 bg-primary mx-auto"></div>
+            </motion.div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {offers.map((offer, index) => (
+                <motion.div
+                  key={offer.id}
+                  initial={{ opacity: 0, y: 50 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="group relative h-96 rounded-xl overflow-hidden cursor-pointer"
+                  transition={{ delay: index * 0.1 }}
+                  className="group relative h-96 rounded-2xl overflow-hidden border border-border cursor-pointer"
                 >
-                  <img src={deal.img} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt={t(deal.titleAr, deal.titleEn)} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-                  
-                  <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col justify-end">
-                    <div className="bg-primary text-white text-xl font-display px-4 py-1 inline-block w-fit mb-3 -skew-x-12">
-                      <span className="block skew-x-12">{formatPrice(deal.price)}</span>
+                  {offer.imageUrl ? (
+                    <img 
+                      src={offer.imageUrl} 
+                      alt={isAr ? offer.titleAr : offer.titleEn} 
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-secondary flex items-center justify-center">
+                      <div className="text-6xl font-black text-white/5 italic uppercase transform -rotate-12">MR. DEEK</div>
                     </div>
-                    <h3 className="text-white text-3xl font-display uppercase tracking-wider">{t(deal.titleAr, deal.titleEn)}</h3>
+                  )}
+                  
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                  
+                  <div className="absolute inset-0 p-8 flex flex-col justify-end">
+                    {offer.badgeText && (
+                      <div className="absolute top-6 right-6 bg-accent text-accent-foreground font-black px-4 py-1.5 rounded-full text-sm uppercase transform rotate-3 shadow-lg">
+                        {offer.badgeText}
+                      </div>
+                    )}
+                    
+                    <h3 className="text-3xl font-black text-white uppercase mb-2 leading-tight">
+                      {isAr ? offer.titleAr : offer.titleEn}
+                    </h3>
+                    
+                    {(offer.descriptionAr || offer.descriptionEn) && (
+                      <p className="text-gray-300 font-medium mb-4 line-clamp-2">
+                        {isAr ? offer.descriptionAr : offer.descriptionEn}
+                      </p>
+                    )}
+                    
+                    <div className="flex items-end justify-between mt-auto">
+                      {offer.price && (
+                        <div className="text-primary font-black text-3xl">
+                          {offer.price.toLocaleString()} <span className="text-xl">LL</span>
+                        </div>
+                      )}
+                      
+                      <Link href={`/menu?offer=${offer.id}`}>
+                        <Button className="bg-white text-black hover:bg-gray-200 font-bold px-6">
+                          {isAr ? 'اطلب الآن' : 'Order Now'}
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 </motion.div>
               ))}
             </div>
           </div>
         </section>
-
-        {/* CATEGORY PILLS */}
-        <section className="py-16 bg-background">
-          <div className="container mx-auto px-4">
-            <div className="flex overflow-x-auto gap-4 pb-4 snap-x hide-scrollbar">
-              {categories?.map((cat) => (
-                <Link key={cat.id} href={`/menu?category=${cat.id}`}>
-                  <div className="snap-center shrink-0">
-                    <Button 
-                      variant="outline" 
-                      size="xl" 
-                      className="border-2 border-black rounded-full hover:bg-primary hover:text-white hover:border-primary text-xl font-display px-8"
-                    >
-                      {t(cat.nameAr, cat.nameEn)}
-                    </Button>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* FEATURED ITEMS */}
-        {featured.length > 0 && (
-          <section className="py-20 bg-muted border-t border-border">
-            <div className="container mx-auto px-4">
-              <div className="flex items-center justify-between mb-12">
-                <h2 className="text-5xl font-display uppercase tracking-tight text-secondary">
-                  {t('الأكثر مبيعاً', 'TOP SELLERS')}
-                </h2>
-                <Link href="/menu">
-                  <Button variant="link" className="text-xl text-primary font-display">
-                    {t('عرض الكل', 'VIEW ALL')} &rarr;
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {featured.map((item) => (
-                  <div key={item.id} className="bg-card rounded-xl overflow-hidden shadow-lg border border-border group hover:border-primary transition-colors">
-                    <div className="aspect-[4/3] bg-black relative overflow-hidden">
-                      {item.imageUrl ? (
-                        <img src={item.imageUrl} alt={t(item.nameAr, item.nameEn)} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground font-display text-4xl opacity-20">MR. DEEK</div>
-                      )}
-                      <div className="absolute top-4 right-4 bg-primary text-white font-display text-lg px-3 py-1 rounded shadow-lg">
-                        {formatPrice(item.price)}
-                      </div>
-                    </div>
-                    <div className="p-5">
-                      <p className="text-xs text-primary font-bold tracking-widest uppercase mb-1">{t(item.categoryNameAr, item.categoryNameEn)}</p>
-                      <h3 className="text-2xl font-display uppercase leading-tight mb-2">{t(item.nameAr, item.nameEn)}</h3>
-                      {(item.descriptionAr || item.descriptionEn) && (
-                        <p className="text-muted-foreground text-sm line-clamp-2 mb-4 font-sans font-medium">
-                          {t(item.descriptionAr || '', item.descriptionEn || '')}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-      </main>
-
-      <Footer />
-      <FloatingSocials />
+      )}
     </div>
   );
 }

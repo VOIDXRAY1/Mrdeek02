@@ -93,6 +93,49 @@ export interface MenuSummary {
   categoryCounts: MenuSummaryCategoryCountsItem[];
 }
 
+export interface Offer {
+  id: number;
+  titleAr: string;
+  titleEn: string;
+  /** @nullable */
+  descriptionAr?: string | null;
+  /** @nullable */
+  descriptionEn?: string | null;
+  /** @nullable */
+  price?: number | null;
+  /** @nullable */
+  badgeText?: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
+  active: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export interface OfferInput {
+  titleAr: string;
+  titleEn: string;
+  descriptionAr?: string;
+  descriptionEn?: string;
+  price?: number;
+  badgeText?: string;
+  imageUrl?: string;
+  active?: boolean;
+  sortOrder?: number;
+}
+
+export interface OfferUpdate {
+  titleAr?: string;
+  titleEn?: string;
+  descriptionAr?: string;
+  descriptionEn?: string;
+  price?: number;
+  badgeText?: string;
+  imageUrl?: string;
+  active?: boolean;
+  sortOrder?: number;
+}
+
 export interface Settings {
   id: number;
   whatsappNumber: string;
@@ -127,6 +170,10 @@ export interface AdminSession {
 export type GetMenuItemsParams = {
 categoryId?: number;
 available?: boolean;
+};
+
+export type GetOffersParams = {
+activeOnly?: boolean;
 };
 
 export type AdminLogout200 = {

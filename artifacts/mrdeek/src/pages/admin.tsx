@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
-import { useGetAdminMe, useAdminLogout, getGetAdminMeQueryKey, useGetMenuItems, useGetCategories, useGetSettings, useCreateMenuItem, useUpdateMenuItem, useDeleteMenuItem, useCreateCategory, useUpdateCategory, useDeleteCategory, useUpdateSettings, getGetMenuItemsQueryKey, getGetCategoriesQueryKey, getGetSettingsQueryKey } from '@workspace/api-client-react';
+import { 
+  useGetAdminMe, useAdminLogout, getGetAdminMeQueryKey, 
+  useGetMenuItems, useGetCategories, useGetSettings, useGetOffers,
+  useCreateMenuItem, useUpdateMenuItem, useDeleteMenuItem, 
+  useCreateCategory, useUpdateCategory, useDeleteCategory, 
+  useUpdateSettings, useCreateOffer, useUpdateOffer, useDeleteOffer,
+  getGetMenuItemsQueryKey, getGetCategoriesQueryKey, getGetSettingsQueryKey, getGetOffersQueryKey 
+} from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLanguage } from '@/hooks/use-language';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -12,8 +19,77 @@ import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/use-toast';
-import { LogOut, Plus, Pencil, Trash2, Home } from 'lucide-react';
+import { LogOut, Plus, Pencil, Trash2, Home, Upload, Image as ImageIcon } from 'lucide-react';
 import { Link } from 'wouter';
+
+function ImageUpload({ value, onChange }: { value?: string, onChange: (url: string) => void }) {
+  const [isUploading, setIsUploading] = useState(false);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      if (!res.ok) throw new Error('Upload failed');
+      const data = await res.json();
+      if (data.url) {
+        onChange(data.url);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {value ? (
+        <div className="relative aspect-video rounded-xl overflow-hidden border border-border">
+          <img src={value} className="w-full h-full object-cover" alt="Preview" />
+          <Button 
+            type="button" 
+            variant="destructive" 
+            size="sm" 
+            className="absolute top-2 right-2 shadow-lg"
+            onClick={() => onChange('')}
+          >
+            إزالة
+          </Button>
+        </div>
+      ) : (
+        <div className="relative aspect-video rounded-xl border-2 border-dashed border-primary/50 bg-secondary flex flex-col items-center justify-center hover:bg-secondary/80 transition-colors cursor-pointer">
+          <input 
+            type="file" 
+            accept="image/*" 
+            capture="environment"
+            onChange={handleFileChange}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" 
+            disabled={isUploading}
+          />
+          {isUploading ? (
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+              <span className="font-bold text-muted-foreground">جاري الرفع...</span>
+            </div>
+          ) : (
+            <div className="text-center flex flex-col items-center">
+              <div className="w-16 h-16 bg-primary/20 text-primary rounded-full flex items-center justify-center mb-4">
+                <Upload className="w-8 h-8" />
+              </div>
+              <span className="font-bold text-xl text-primary">اختر صورة من هاتفك</span>
+              <span className="text-sm text-muted-foreground mt-2">انقر أو التقط صورة</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const [location, setLocation] = useLocation();
@@ -21,7 +97,6 @@ export default function AdminDashboard() {
   const logoutMutation = useAdminLogout();
   const queryClient = useQueryClient();
   const { t, language } = useLanguage();
-  const { toast } = useToast();
 
   useEffect(() => {
     if (!isAuthLoading && !adminMe?.authenticated) {
@@ -43,12 +118,11 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-muted" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      {/* Admin Header */}
-      <header className="bg-secondary text-white sticky top-0 z-50 border-b-4 border-primary">
+    <div className="min-h-screen bg-background pb-20" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      <header className="bg-black text-white sticky top-0 z-50 border-b border-border shadow-xl">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="font-display font-black text-2xl uppercase tracking-tight flex items-center gap-4">
-            <span className="text-primary">DEEK</span> ADMIN
+          <div className="font-display font-black text-2xl uppercase tracking-tight flex items-center gap-2">
+            <span className="text-primary">DEEK</span> <span className="opacity-80">ADMIN</span>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/">
@@ -56,7 +130,7 @@ export default function AdminDashboard() {
                 <Home className="h-5 w-5" />
               </Button>
             </Link>
-            <Button variant="destructive" size="sm" onClick={handleLogout} className="font-display uppercase tracking-wider">
+            <Button variant="destructive" size="sm" onClick={handleLogout} className="font-bold uppercase">
               <LogOut className="h-4 w-4 mr-2" />
               {t('خروج', 'Logout')}
             </Button>
@@ -66,22 +140,26 @@ export default function AdminDashboard() {
 
       <main className="container mx-auto px-4 py-6 max-w-4xl">
         <Tabs defaultValue="items" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6 h-12">
-            <TabsTrigger value="items" className="text-lg">{t('العناصر', 'Items')}</TabsTrigger>
-            <TabsTrigger value="categories" className="text-lg">{t('الفئات', 'Categories')}</TabsTrigger>
-            <TabsTrigger value="settings" className="text-lg">{t('الإعدادات', 'Settings')}</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-5 mb-8 h-auto p-1 bg-secondary rounded-xl">
+            <TabsTrigger value="items" className="py-3 text-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">أصناف</TabsTrigger>
+            <TabsTrigger value="categories" className="py-3 text-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">فئات</TabsTrigger>
+            <TabsTrigger value="offers" className="py-3 text-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">عروض</TabsTrigger>
+            <TabsTrigger value="settings" className="py-3 text-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">إعدادات</TabsTrigger>
+            <TabsTrigger value="orders" className="py-3 text-lg font-bold data-[state=active]:bg-primary data-[state=active]:text-white">الطلبات</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="items">
-            <MenuItemsAdmin />
-          </TabsContent>
-          
-          <TabsContent value="categories">
-            <CategoriesAdmin />
-          </TabsContent>
-          
-          <TabsContent value="settings">
-            <SettingsAdmin />
+          <TabsContent value="items"><MenuItemsAdmin /></TabsContent>
+          <TabsContent value="categories"><CategoriesAdmin /></TabsContent>
+          <TabsContent value="offers"><OffersAdmin /></TabsContent>
+          <TabsContent value="settings"><SettingsAdmin /></TabsContent>
+          <TabsContent value="orders">
+            <div className="bg-secondary border border-border rounded-xl p-12 flex flex-col items-center text-center">
+              <SiWhatsapp className="w-20 h-20 text-[#25D366] mb-6" />
+              <h3 className="text-3xl font-black mb-4">طلبات الواتساب</h3>
+              <p className="text-muted-foreground text-xl max-w-lg">
+                جميع الطلبات تصلك مباشرة عبر تطبيق الواتساب المربوط برقم المطعم الموجود في الإعدادات. لا حاجة لمتابعتها من هنا.
+              </p>
+            </div>
           </TabsContent>
         </Tabs>
       </main>
@@ -98,6 +176,7 @@ function MenuItemsAdmin() {
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
+  const [imageUrl, setImageUrl] = useState<string>('');
   
   const createMutation = useCreateMenuItem();
   const updateMutation = useUpdateMenuItem();
@@ -112,10 +191,11 @@ function MenuItemsAdmin() {
       descriptionAr: formData.get('descriptionAr') as string,
       descriptionEn: formData.get('descriptionEn') as string,
       price: Number(formData.get('price')),
-      imageUrl: formData.get('imageUrl') as string,
+      imageUrl: imageUrl,
       categoryId: Number(formData.get('categoryId')),
       available: formData.get('available') === 'on',
       featured: formData.get('featured') === 'on',
+      sortOrder: Number(formData.get('sortOrder') || 0),
     };
 
     if (editingItem) {
@@ -150,42 +230,46 @@ function MenuItemsAdmin() {
 
   const openNew = () => {
     setEditingItem(null);
+    setImageUrl('');
     setIsDialogOpen(true);
   };
 
   const openEdit = (item: any) => {
     setEditingItem(item);
+    setImageUrl(item.imageUrl || '');
     setIsDialogOpen(true);
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={openNew} size="lg" className="w-full md:w-auto text-lg shadow-xl shadow-primary/20">
-          <Plus className="h-5 w-5 mr-2" />
-          {t('إضافة عنصر جديد', 'Add New Item')}
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <Button onClick={openNew} className="w-full h-14 text-xl font-bold bg-primary hover:bg-primary/90 rounded-xl shadow-lg">
+        <Plus className="h-6 w-6 mr-2" />
+        إضافة صنف جديد
+      </Button>
 
       <div className="grid gap-4">
         {items?.map(item => (
-          <div key={item.id} className="bg-card p-4 rounded-xl shadow-sm border flex items-center gap-4">
-            <div className="w-16 h-16 bg-muted rounded overflow-hidden shrink-0">
-              {item.imageUrl && <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />}
+          <div key={item.id} className="bg-secondary p-4 rounded-xl border border-border flex items-center gap-4 shadow-sm">
+            <div className="w-20 h-20 bg-background rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+              {item.imageUrl ? (
+                <img src={item.imageUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <ImageIcon className="w-8 h-8 text-muted-foreground/30" />
+              )}
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="font-display uppercase text-lg truncate">{item.nameAr} / {item.nameEn}</h4>
-              <p className="text-sm text-muted-foreground truncate">{item.categoryNameAr} • {item.price} LL</p>
-              <div className="flex gap-2 mt-1">
-                {!item.available && <span className="text-xs bg-red-100 text-red-800 px-2 py-0.5 rounded font-bold">UNAVAILABLE</span>}
-                {item.featured && <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded font-bold">FEATURED</span>}
+              <h4 className="font-bold text-lg truncate">{item.nameAr}</h4>
+              <p className="text-sm text-muted-foreground truncate mb-2">{item.categoryNameAr} • {item.price.toLocaleString()} LL</p>
+              <div className="flex gap-2">
+                {!item.available && <span className="text-xs bg-red-500/20 text-red-500 px-2 py-0.5 rounded font-bold">غير متوفر</span>}
+                {item.featured && <span className="text-xs bg-yellow-500/20 text-yellow-500 px-2 py-0.5 rounded font-bold">مميز</span>}
               </div>
             </div>
             <div className="flex flex-col gap-2 shrink-0">
-              <Button variant="outline" size="sm" onClick={() => openEdit(item)}>
+              <Button variant="outline" size="icon" onClick={() => openEdit(item)}>
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button variant="destructive" size="sm" onClick={() => handleDelete(item.id)}>
+              <Button variant="destructive" size="icon" onClick={() => handleDelete(item.id)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
@@ -194,70 +278,255 @@ function MenuItemsAdmin() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="font-display uppercase text-2xl">
-              {editingItem ? t('تعديل عنصر', 'Edit Item') : t('إضافة عنصر', 'Add Item')}
+        <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto p-4 md:p-6 bg-background rounded-2xl">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-2xl font-black">
+              {editingItem ? 'تعديل صنف' : 'إضافة صنف'}
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSave} className="space-y-4 pt-4">
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={handleSave} className="space-y-6">
+            
+            <ImageUpload value={imageUrl} onChange={setImageUrl} />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Name (AR)</Label>
-                <Input name="nameAr" defaultValue={editingItem?.nameAr} required />
+                <Label className="text-base">الاسم بالعربي</Label>
+                <Input name="nameAr" defaultValue={editingItem?.nameAr} required className="h-12 text-lg bg-secondary" />
               </div>
               <div className="space-y-2">
-                <Label>Name (EN)</Label>
-                <Input name="nameEn" defaultValue={editingItem?.nameEn} required />
+                <Label className="text-base">الاسم بالإنجليزي</Label>
+                <Input name="nameEn" defaultValue={editingItem?.nameEn} required className="h-12 text-lg bg-secondary" dir="ltr" />
               </div>
             </div>
             
-            <div className="space-y-2">
-              <Label>Category</Label>
-              <Select name="categoryId" defaultValue={editingItem?.categoryId?.toString()}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories?.map(c => (
-                    <SelectItem key={c.id} value={c.id.toString()}>{c.nameAr} / {c.nameEn}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-base">الفئة</Label>
+                <Select name="categoryId" defaultValue={editingItem?.categoryId?.toString()}>
+                  <SelectTrigger className="h-12 text-lg bg-secondary">
+                    <SelectValue placeholder="اختر الفئة" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories?.map(c => (
+                      <SelectItem key={c.id} value={c.id.toString()} className="text-lg">{c.nameAr}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-base">السعر (LL)</Label>
+                <Input type="number" name="price" defaultValue={editingItem?.price} required className="h-12 text-lg bg-secondary" dir="ltr" />
+              </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Price (LL)</Label>
-              <Input type="number" name="price" defaultValue={editingItem?.price} required />
+              <Label className="text-base">الوصف بالعربي</Label>
+              <Textarea name="descriptionAr" defaultValue={editingItem?.descriptionAr} className="bg-secondary" />
             </div>
 
             <div className="space-y-2">
-              <Label>Image URL</Label>
-              <Input type="url" name="imageUrl" defaultValue={editingItem?.imageUrl} />
+              <Label className="text-base">الوصف بالإنجليزي</Label>
+              <Textarea name="descriptionEn" defaultValue={editingItem?.descriptionEn} className="bg-secondary" dir="ltr" />
             </div>
 
             <div className="space-y-2">
-              <Label>Description (AR)</Label>
-              <Textarea name="descriptionAr" defaultValue={editingItem?.descriptionAr} />
+              <Label className="text-base">الترتيب (اختياري)</Label>
+              <Input type="number" name="sortOrder" defaultValue={editingItem?.sortOrder || 0} className="h-12 text-lg bg-secondary" dir="ltr" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-secondary">
+                <Label className="font-bold text-lg cursor-pointer">متوفر</Label>
+                <Switch name="available" defaultChecked={editingItem ? editingItem.available : true} />
+              </div>
+
+              <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-secondary">
+                <Label className="font-bold text-lg cursor-pointer">مميز</Label>
+                <Switch name="featured" defaultChecked={editingItem?.featured} />
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full h-14 text-xl font-bold rounded-xl mt-6" disabled={createMutation.isPending || updateMutation.isPending}>
+              حفظ الصنف
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+
+function OffersAdmin() {
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { data: offers } = useGetOffers();
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingOffer, setEditingOffer] = useState<any>(null);
+  const [imageUrl, setImageUrl] = useState<string>('');
+  
+  const createMutation = useCreateOffer();
+  const updateMutation = useUpdateOffer();
+  const deleteMutation = useDeleteOffer();
+
+  const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data = {
+      titleAr: formData.get('titleAr') as string,
+      titleEn: formData.get('titleEn') as string,
+      descriptionAr: formData.get('descriptionAr') as string,
+      descriptionEn: formData.get('descriptionEn') as string,
+      price: formData.get('price') ? Number(formData.get('price')) : undefined,
+      badgeText: formData.get('badgeText') as string,
+      imageUrl: imageUrl,
+      active: formData.get('active') === 'on',
+      sortOrder: Number(formData.get('sortOrder') || 0),
+    };
+
+    if (editingOffer) {
+      updateMutation.mutate({ id: editingOffer.id, data }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetOffersQueryKey() });
+          setIsDialogOpen(false);
+          toast({ title: t('تم الحفظ', 'Saved') });
+        }
+      });
+    } else {
+      createMutation.mutate({ data }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetOffersQueryKey() });
+          setIsDialogOpen(false);
+          toast({ title: t('تمت الإضافة', 'Added') });
+        }
+      });
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm(t('هل أنت متأكد؟', 'Are you sure?'))) {
+      deleteMutation.mutate({ id }, {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getGetOffersQueryKey() });
+          toast({ title: t('تم الحذف', 'Deleted') });
+        }
+      });
+    }
+  };
+
+  const openNew = () => {
+    setEditingOffer(null);
+    setImageUrl('');
+    setIsDialogOpen(true);
+  };
+
+  const openEdit = (offer: any) => {
+    setEditingOffer(offer);
+    setImageUrl(offer.imageUrl || '');
+    setIsDialogOpen(true);
+  };
+
+  return (
+    <div className="space-y-6">
+      <Button onClick={openNew} className="w-full h-14 text-xl font-bold bg-primary hover:bg-primary/90 rounded-xl shadow-lg">
+        <Plus className="h-6 w-6 mr-2" />
+        إضافة عرض جديد
+      </Button>
+
+      <div className="grid gap-4">
+        {offers?.map(offer => (
+          <div key={offer.id} className="bg-secondary p-4 rounded-xl border border-border flex items-center gap-4 shadow-sm">
+            <div className="w-20 h-20 bg-background rounded-lg overflow-hidden shrink-0 flex items-center justify-center">
+              {offer.imageUrl ? (
+                <img src={offer.imageUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <ImageIcon className="w-8 h-8 text-muted-foreground/30" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <h4 className="font-bold text-lg truncate">{offer.titleAr}</h4>
+                {offer.badgeText && (
+                  <span className="bg-accent text-accent-foreground text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap">
+                    {offer.badgeText}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground truncate mb-2">{offer.price ? `${offer.price.toLocaleString()} LL` : 'بدون سعر محدد'}</p>
+              <div className="flex gap-2">
+                {!offer.active && <span className="text-xs bg-red-500/20 text-red-500 px-2 py-0.5 rounded font-bold">غير فعّال</span>}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 shrink-0">
+              <Button variant="outline" size="icon" onClick={() => openEdit(offer)}>
+                <Pencil className="h-4 w-4" />
+              </Button>
+              <Button variant="destructive" size="icon" onClick={() => handleDelete(offer.id)}>
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto p-4 md:p-6 bg-background rounded-2xl">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-2xl font-black">
+              {editingOffer ? 'تعديل عرض' : 'إضافة عرض'}
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSave} className="space-y-6">
+            
+            <ImageUpload value={imageUrl} onChange={setImageUrl} />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-base">عنوان العرض بالعربي</Label>
+                <Input name="titleAr" defaultValue={editingOffer?.titleAr} required className="h-12 text-lg bg-secondary" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-base">عنوان العرض بالإنجليزي</Label>
+                <Input name="titleEn" defaultValue={editingOffer?.titleEn} required className="h-12 text-lg bg-secondary" dir="ltr" />
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-base">السعر الإجمالي (LL)</Label>
+                <Input type="number" name="price" defaultValue={editingOffer?.price} className="h-12 text-lg bg-secondary" dir="ltr" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-base">نص الشارة (مثل: عرض خاص)</Label>
+                <Input name="badgeText" defaultValue={editingOffer?.badgeText} className="h-12 text-lg bg-secondary" />
+              </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Description (EN)</Label>
-              <Textarea name="descriptionEn" defaultValue={editingItem?.descriptionEn} />
+              <Label className="text-base">الوصف بالعربي</Label>
+              <Textarea name="descriptionAr" defaultValue={editingOffer?.descriptionAr} className="bg-secondary" />
             </div>
 
-            <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/50">
-              <Label className="font-bold text-base cursor-pointer">Available</Label>
-              <Switch name="available" defaultChecked={editingItem ? editingItem.available : true} />
+            <div className="space-y-2">
+              <Label className="text-base">الوصف بالإنجليزي</Label>
+              <Textarea name="descriptionEn" defaultValue={editingOffer?.descriptionEn} className="bg-secondary" dir="ltr" />
             </div>
 
-            <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/50">
-              <Label className="font-bold text-base cursor-pointer">Featured</Label>
-              <Switch name="featured" defaultChecked={editingItem?.featured} />
+            <div className="space-y-2">
+              <Label className="text-base">الترتيب (اختياري)</Label>
+              <Input type="number" name="sortOrder" defaultValue={editingOffer?.sortOrder || 0} className="h-12 text-lg bg-secondary" dir="ltr" />
             </div>
 
-            <Button type="submit" className="w-full text-lg mt-4" disabled={createMutation.isPending || updateMutation.isPending}>
-              {t('حفظ', 'Save')}
+            <div className="flex items-center justify-between p-4 border border-border rounded-xl bg-secondary">
+              <Label className="font-bold text-lg cursor-pointer">فعّال ونشط</Label>
+              <Switch name="active" defaultChecked={editingOffer ? editingOffer.active : true} />
+            </div>
+
+            <Button type="submit" className="w-full h-14 text-xl font-bold rounded-xl mt-6" disabled={createMutation.isPending || updateMutation.isPending}>
+              حفظ العرض
             </Button>
           </form>
         </DialogContent>
@@ -331,26 +600,24 @@ function CategoriesAdmin() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button onClick={openNew} size="lg" className="w-full md:w-auto text-lg shadow-xl shadow-primary/20">
-          <Plus className="h-5 w-5 mr-2" />
-          {t('إضافة فئة جديدة', 'Add New Category')}
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <Button onClick={openNew} className="w-full h-14 text-xl font-bold bg-primary hover:bg-primary/90 rounded-xl shadow-lg">
+        <Plus className="h-6 w-6 mr-2" />
+        إضافة فئة جديدة
+      </Button>
 
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         {categories?.map(cat => (
-          <div key={cat.id} className="bg-card p-4 rounded-xl shadow-sm border flex items-center justify-between">
+          <div key={cat.id} className="bg-secondary p-4 rounded-xl border border-border flex items-center justify-between shadow-sm">
             <div>
-              <h4 className="font-display uppercase text-xl">{cat.nameAr} / {cat.nameEn}</h4>
-              <p className="text-sm text-muted-foreground">Order: {cat.sortOrder}</p>
+              <h4 className="font-bold text-xl">{cat.nameAr}</h4>
+              <p className="text-sm text-muted-foreground mt-1">الترتيب: {cat.sortOrder}</p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => openEdit(cat)}>
+              <Button variant="outline" size="icon" onClick={() => openEdit(cat)}>
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button variant="destructive" size="sm" onClick={() => handleDelete(cat.id)}>
+              <Button variant="destructive" size="icon" onClick={() => handleDelete(cat.id)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
@@ -359,27 +626,27 @@ function CategoriesAdmin() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="font-display uppercase text-2xl">
-              {editingCat ? t('تعديل فئة', 'Edit Category') : t('إضافة فئة', 'Add Category')}
+        <DialogContent className="w-[95vw] max-w-sm rounded-2xl bg-background p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-2xl font-black">
+              {editingCat ? 'تعديل فئة' : 'إضافة فئة'}
             </DialogTitle>
           </DialogHeader>
-          <form onSubmit={handleSave} className="space-y-4 pt-4">
+          <form onSubmit={handleSave} className="space-y-6">
             <div className="space-y-2">
-              <Label>Name (AR)</Label>
-              <Input name="nameAr" defaultValue={editingCat?.nameAr} required />
+              <Label className="text-base">الاسم بالعربي</Label>
+              <Input name="nameAr" defaultValue={editingCat?.nameAr} required className="h-12 text-lg bg-secondary" />
             </div>
             <div className="space-y-2">
-              <Label>Name (EN)</Label>
-              <Input name="nameEn" defaultValue={editingCat?.nameEn} required />
+              <Label className="text-base">الاسم بالإنجليزي</Label>
+              <Input name="nameEn" defaultValue={editingCat?.nameEn} required className="h-12 text-lg bg-secondary" dir="ltr" />
             </div>
             <div className="space-y-2">
-              <Label>Sort Order</Label>
-              <Input type="number" name="sortOrder" defaultValue={editingCat?.sortOrder || 0} required />
+              <Label className="text-base">الترتيب</Label>
+              <Input type="number" name="sortOrder" defaultValue={editingCat?.sortOrder || 0} required className="h-12 text-lg bg-secondary" dir="ltr" />
             </div>
-            <Button type="submit" className="w-full text-lg mt-4" disabled={createMutation.isPending || updateMutation.isPending}>
-              {t('حفظ', 'Save')}
+            <Button type="submit" className="w-full h-14 text-xl font-bold rounded-xl mt-4" disabled={createMutation.isPending || updateMutation.isPending}>
+              حفظ
             </Button>
           </form>
         </DialogContent>
@@ -388,6 +655,8 @@ function CategoriesAdmin() {
   );
 }
 
+
+import { SiWhatsapp } from 'react-icons/si';
 
 function SettingsAdmin() {
   const { t } = useLanguage();
@@ -420,56 +689,61 @@ function SettingsAdmin() {
   if (!settings) return null;
 
   return (
-    <div className="bg-card p-6 rounded-xl shadow-sm border max-w-2xl mx-auto">
-      <form onSubmit={handleSave} className="space-y-6">
+    <div className="bg-secondary p-6 rounded-2xl border border-border">
+      <form onSubmit={handleSave} className="space-y-8">
         
-        <div className="space-y-4 border-b pb-6">
-          <h3 className="font-display text-2xl uppercase tracking-wider text-primary">Identity</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-6 border-b border-border pb-8">
+          <h3 className="font-black text-2xl text-primary">معلومات المطعم</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-              <Label>Restaurant Name (AR)</Label>
-              <Input name="restaurantNameAr" defaultValue={settings.restaurantNameAr} required />
+              <Label className="text-base">اسم المطعم (عربي)</Label>
+              <Input name="restaurantNameAr" defaultValue={settings.restaurantNameAr} required className="h-12 text-lg bg-background" />
             </div>
             <div className="space-y-2">
-              <Label>Restaurant Name (EN)</Label>
-              <Input name="restaurantNameEn" defaultValue={settings.restaurantNameEn} required />
+              <Label className="text-base">اسم المطعم (إنجليزي)</Label>
+              <Input name="restaurantNameEn" defaultValue={settings.restaurantNameEn} required className="h-12 text-lg bg-background" dir="ltr" />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <Label>Branch Address</Label>
-              <Input name="branchAddress" defaultValue={settings.branchAddress} required />
+              <Label className="text-base">العنوان (الفرع)</Label>
+              <Input name="branchAddress" defaultValue={settings.branchAddress} required className="h-12 text-lg bg-background" />
             </div>
           </div>
         </div>
 
-        <div className="space-y-4 border-b pb-6">
-          <h3 className="font-display text-2xl uppercase tracking-wider text-primary">Social & Contact</h3>
-          <div className="space-y-2">
-            <Label>WhatsApp Number (e.g. 03123456)</Label>
-            <Input name="whatsappNumber" defaultValue={settings.whatsappNumber} />
-          </div>
-          <div className="space-y-2">
-            <Label>Instagram Handle (without @)</Label>
-            <Input name="instagramHandle" defaultValue={settings.instagramHandle} />
+        <div className="space-y-6 border-b border-border pb-8">
+          <h3 className="font-black text-2xl text-primary">تواصل اجتماعي</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label className="text-base">رقم الواتساب (لطلبات الزبائن)</Label>
+              <div className="relative">
+                <SiWhatsapp className="absolute right-4 top-1/2 -translate-y-1/2 text-[#25D366] w-5 h-5" />
+                <Input name="whatsappNumber" defaultValue={settings.whatsappNumber} className="h-12 text-lg bg-background pr-12 text-left" dir="ltr" placeholder="961 70 123456" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-base">حساب إنستغرام (بدون @)</Label>
+              <Input name="instagramHandle" defaultValue={settings.instagramHandle} className="h-12 text-lg bg-background text-left" dir="ltr" />
+            </div>
           </div>
         </div>
 
-        <div className="space-y-4 pb-2">
-          <h3 className="font-display text-2xl uppercase tracking-wider text-destructive">Security</h3>
-          <div className="space-y-2">
-            <Label>Admin PIN (4 digits)</Label>
+        <div className="space-y-6 pb-4">
+          <h3 className="font-black text-2xl text-destructive">الأمان</h3>
+          <div className="space-y-2 max-w-sm">
+            <Label className="text-base">رمز PIN للإدارة (4 أرقام)</Label>
             <Input 
               name="adminPin" 
               defaultValue={settings.adminPin} 
               pattern="[0-9]{4}" 
               maxLength={4}
               required 
-              className="font-mono text-xl tracking-[0.5em]"
+              className="font-mono text-3xl tracking-[0.5em] text-center h-16 bg-background"
             />
           </div>
         </div>
 
-        <Button type="submit" size="xl" className="w-full shadow-xl" disabled={updateMutation.isPending}>
-          {t('حفظ التغييرات', 'Save Changes')}
+        <Button type="submit" className="w-full h-16 text-2xl font-black rounded-xl" disabled={updateMutation.isPending}>
+          حفظ جميع الإعدادات
         </Button>
       </form>
     </div>
