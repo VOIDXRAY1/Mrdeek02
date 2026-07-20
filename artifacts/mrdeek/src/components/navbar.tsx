@@ -65,18 +65,18 @@ export default function Navbar() {
             onClick={() => openCart(true)}
             className="relative group"
             aria-label="Cart"
-            style={{ width: 80, height: 56 }}
+            style={{ width: 96, height: 58 }}
           >
-            {/* Chicken logo — bigger, prominent ring */}
+            {/* Chicken logo — pulled further left */}
             <motion.img
               src={chickenLogo}
               alt=""
               whileHover={{ scale: 1.08 }}
               className="absolute rounded-full object-cover"
               style={{
-                width: 46,
-                height: 46,
-                bottom: 2,
+                width: 44,
+                height: 44,
+                bottom: 4,
                 left: 0,
                 zIndex: 1,
                 border: '2.5px solid #d2202d',
@@ -84,7 +84,7 @@ export default function Navbar() {
               }}
             />
 
-            {/* Bucket — bigger, glow */}
+            {/* Bucket — bigger, right side */}
             <motion.img
               src={bucketImg}
               alt="Cart"
@@ -92,16 +92,16 @@ export default function Navbar() {
               whileTap={{ scale: 0.93 }}
               className="absolute object-contain"
               style={{
-                width: 42,
-                height: 50,
+                width: 52,
+                height: 60,
                 bottom: 0,
                 right: 0,
                 zIndex: 2,
-                filter: 'drop-shadow(0 3px 6px rgba(210,32,45,0.4))',
+                filter: 'drop-shadow(0 3px 8px rgba(210,32,45,0.45))',
               }}
             />
 
-            {/* Count badge — brand colors */}
+            {/* Count badge */}
             <AnimatePresence mode="popLayout">
               {count > 0 && (
                 <motion.span
@@ -113,10 +113,10 @@ export default function Navbar() {
                   className="absolute font-black leading-none pointer-events-none flex items-center justify-center rounded-full"
                   style={{
                     fontSize: '0.7rem',
-                    width: 18,
-                    height: 18,
-                    bottom: 26,
-                    right: 4,
+                    width: 19,
+                    height: 19,
+                    bottom: 32,
+                    right: 6,
                     zIndex: 5,
                     background: '#fcee1d',
                     color: '#d2202d',
