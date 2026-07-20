@@ -1,176 +1,237 @@
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
-import { Button } from '@/components/ui/button';
-import { useGetOffers, useGetSettings } from '@workspace/api-client-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useGetMenuItems, useGetSettings, useGetOffers } from '@workspace/api-client-react';
 import { useAppStore } from '@/store/app';
+import { useCartStore } from '@/store/cart';
+import chickenMascot from '@assets/chicken-mascot-nobg.png';
 import heroBg from '../assets/hero-bg.jpg';
+import { Plus, Minus } from 'lucide-react';
 
 export default function Home() {
   const { lang } = useAppStore();
   const isAr = lang === 'ar';
-  
-  const { data: offers } = useGetOffers({ params: { activeOnly: true } });
+  const [currentSlide, setCurrentSlide] = useState(0);
+
   const { data: settings } = useGetSettings();
+  const { data: offers } = useGetOffers({ params: { activeOnly: true } });
+  const { data: menuItems } = useGetMenuItems({ params: {} });
+  const { addItem, items, updateQuantity } = useCartStore();
 
-  const heroImage = settings?.heroImageUrl || heroBg;
+  // Build hero slides: default bg + offer images
+  const heroImages = [
+    heroBg,
+    ...(offers?.filter((o) => o.imageUrl).map((o) => o.imageUrl!) ?? []),
+  ];
 
-  const heroLine1 = isAr ? (settings?.heroTitleLine1Ar ?? 'مقرمش.') : (settings?.heroTitleLine1En ?? 'CRISPY.');
-  const heroLine2 = isAr ? (settings?.heroTitleLine2Ar ?? 'حار.') : (settings?.heroTitleLine2En ?? 'SPICY.');
-  const heroLine3 = isAr ? (settings?.heroTitleLine3Ar ?? 'لا يُقاوَم.') : (settings?.heroTitleLine3En ?? 'IRRESISTIBLE.');
-  const heroSubtitle = isAr ? (settings?.heroSubtitleAr ?? 'أفضل دجاج مقلي في زفتا والجنوب.') : (settings?.heroSubtitleEn ?? 'The best fried chicken in Zefta and the South.');
-  const heroCTA = isAr ? (settings?.heroCTATextAr ?? 'اكتشف القائمة') : (settings?.heroCTATextEn ?? 'Explore Menu');
-  const marqueeText = isAr ? (settings?.marqueeTextAr ?? 'مقرمش × حار × لذيذ × MR. DEEK × زفتا ×') : (settings?.marqueeTextEn ?? 'CRISPY × SPICY × TASTY × MR. DEEK × ZEFTA ×');
-  const offersSectionTitle = isAr ? (settings?.offersSectionTitleAr ?? 'عروض ناااار') : (settings?.offersSectionTitleEn ?? 'HOT OFFERS');
+  // Auto-slide every 4 seconds
+  useEffect(() => {
+    if (heroImages.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [heroImages.length]);
+
+  const getItemQty = (id: number) =>
+    items.find((i) => i.item.id === id)?.quantity ?? 0;
+
+  const visibleItems = menuItems?.filter((item) => item.available) ?? [];
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/90 z-10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
-          <img 
-            src={heroImage} 
-            alt="Fried Chicken" 
-            className="w-full h-full object-cover scale-105"
-          />
-        </div>
+    <div className="bg-white min-h-screen" dir={isAr ? 'rtl' : 'ltr'}>
 
-        {/* Content */}
-        <div className="container mx-auto px-4 relative z-20 flex flex-col items-center text-center">
-          <motion.div 
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, staggerChildren: 0.2 }}
-            className="flex flex-col items-center"
-          >
-            <motion.h1 
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-6xl md:text-8xl lg:text-[10rem] font-black uppercase italic tracking-tighter leading-none mb-6 text-shadow-strong"
-            >
-              <span className="text-white block">{heroLine1}</span>
-              <span className="text-primary block">{heroLine2}</span>
-              <span className="text-white block">{heroLine3}</span>
-            </motion.h1>
-            
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mb-10"
-            >
-              {heroSubtitle}
-            </motion.p>
-            
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8, type: 'spring' }}
-            >
-              <Link href="/menu">
-                <Button className="h-16 px-12 text-2xl font-black uppercase rounded-sm bg-primary hover:bg-primary/90 text-white shadow-[0_0_40px_-10px_rgba(228,0,43,0.8)] hover:scale-105 transition-all">
-                  {heroCTA}
-                </Button>
-              </Link>
-            </motion.div>
-          </motion.div>
-        </div>
+      {/* ── Hero Slideshow ── */}
+      <section className="relative w-full overflow-hidden bg-gray-100" style={{ height: '55vw', maxHeight: 560, minHeight: 260 }}>
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={currentSlide}
+            src={heroImages[currentSlide]}
+            alt="hero"
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.1, ease: 'easeInOut' }}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </AnimatePresence>
+
+        {/* Chicken mascot — floats gently */}
+        <motion.img
+          src={chickenMascot}
+          alt="MR. DEEK mascot"
+          animate={{ y: [0, -10, 0] }}
+          transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
+          className={`absolute bottom-0 ${isAr ? 'left-4' : 'right-4'} h-36 sm:h-48 md:h-64 object-contain drop-shadow-2xl pointer-events-none select-none`}
+        />
+
+        {/* Slide dots */}
+        {heroImages.length > 1 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+            {heroImages.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setCurrentSlide(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === currentSlide ? 'w-6 bg-red-600' : 'w-2 bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* Marquee */}
-      <div className="bg-primary overflow-hidden py-4 border-y border-red-800">
-        <motion.div 
-          className="whitespace-nowrap flex"
-          animate={{ x: isAr ? ['100%', '-100%'] : ['-100%', '100%'] }}
-          transition={{ repeat: Infinity, ease: 'linear', duration: 20 }}
-        >
-          {Array.from({ length: 20 }).map((_, i) => (
-            <span key={i} className="text-2xl font-black uppercase mx-4 text-black">
-              {marqueeText}
+      {/* ── Big Red ORDER NOW Banner ── */}
+      <section className="bg-red-600">
+        <Link href="/menu">
+          <motion.div
+            whileTap={{ scale: 0.98 }}
+            className="w-full py-5 flex items-center justify-center cursor-pointer"
+          >
+            <span className="text-white text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-widest">
+              {isAr ? '🍗  اطلب الآن  🍗' : '🍗  ORDER NOW  🍗'}
             </span>
-          ))}
-        </motion.div>
-      </div>
+          </motion.div>
+        </Link>
+      </section>
 
-      {/* Offers Section */}
+      {/* ── Offers Row (if any) ── */}
       {offers && offers.length > 0 && (
-        <section className="py-24 bg-background">
-          <div className="container mx-auto px-4">
-            <motion.div 
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-16 text-center"
-            >
-              <h2 className="text-5xl md:text-7xl font-black uppercase italic text-white mb-4">
-                {offersSectionTitle}
-              </h2>
-              <div className="w-24 h-2 bg-primary mx-auto"></div>
-            </motion.div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {offers.map((offer, index) => (
-                <motion.div
-                  key={offer.id}
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="group relative h-96 rounded-2xl overflow-hidden border border-border cursor-pointer"
-                >
+        <section className="bg-white px-4 pt-8 pb-2">
+          <h2 className="text-xl font-black text-gray-900 mb-4">
+            {isAr
+              ? (settings?.offersSectionTitleAr ?? 'عروض خاصة')
+              : (settings?.offersSectionTitleEn ?? 'Special Offers')}
+          </h2>
+          <div className="flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-none">
+            {offers.map((offer) => (
+              <div
+                key={offer.id}
+                className="snap-start flex-shrink-0 w-56 rounded-2xl overflow-hidden border border-gray-100 shadow-sm"
+              >
+                <div className="relative w-full pt-[65%] bg-gray-100">
                   {offer.imageUrl ? (
-                    <img 
-                      src={offer.imageUrl} 
-                      alt={isAr ? offer.titleAr : offer.titleEn} 
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    <img
+                      src={offer.imageUrl}
+                      alt={isAr ? offer.titleAr : offer.titleEn}
+                      className="absolute inset-0 w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="absolute inset-0 bg-secondary flex items-center justify-center">
-                      <div className="text-6xl font-black text-white/5 italic uppercase transform -rotate-12">MR. DEEK</div>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <img src={chickenMascot} alt="" className="h-16 opacity-20" />
                     </div>
                   )}
-                  
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
-                  
-                  <div className="absolute inset-0 p-8 flex flex-col justify-end">
-                    {offer.badgeText && (
-                      <div className="absolute top-6 right-6 bg-accent text-accent-foreground font-black px-4 py-1.5 rounded-full text-sm uppercase transform rotate-3 shadow-lg">
-                        {offer.badgeText}
-                      </div>
-                    )}
-                    
-                    <h3 className="text-3xl font-black text-white uppercase mb-2 leading-tight">
-                      {isAr ? offer.titleAr : offer.titleEn}
-                    </h3>
-                    
-                    {(offer.descriptionAr || offer.descriptionEn) && (
-                      <p className="text-gray-300 font-medium mb-4 line-clamp-2">
-                        {isAr ? offer.descriptionAr : offer.descriptionEn}
-                      </p>
-                    )}
-                    
-                    <div className="flex items-end justify-between mt-auto">
-                      {offer.price && (
-                        <div className="text-primary font-black text-3xl">
-                          {offer.price.toLocaleString()} <span className="text-xl">LL</span>
-                        </div>
-                      )}
-                      
-                      <Link href={`/menu?offer=${offer.id}`}>
-                        <Button className="bg-white text-black hover:bg-gray-200 font-bold px-6">
-                          {isAr ? 'اطلب الآن' : 'Order Now'}
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+                  {offer.badgeText && (
+                    <span className="absolute top-2 left-2 bg-red-600 text-white text-xs font-black px-2 py-0.5 rounded-full">
+                      {offer.badgeText}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3">
+                  <p className="font-bold text-sm text-gray-900 line-clamp-1">
+                    {isAr ? offer.titleAr : offer.titleEn}
+                  </p>
+                  {offer.price && (
+                    <p className="text-red-600 font-black text-sm mt-0.5">
+                      {offer.price.toLocaleString()} LL
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}
+
+      {/* ── Menu Items Grid ── */}
+      <section className="bg-white max-w-screen-xl mx-auto px-4 py-6 pb-24">
+        <h2 className="text-xl font-black text-gray-900 mb-4">
+          {isAr ? 'القائمة' : 'Menu'}
+        </h2>
+
+        {visibleItems.length === 0 ? (
+          <div className="flex flex-col items-center py-16 gap-4">
+            <img src={chickenMascot} alt="" className="h-24 opacity-30" />
+            <p className="text-gray-400 font-medium">
+              {isAr ? 'جاري تحميل القائمة...' : 'Loading menu...'}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {visibleItems.map((item) => {
+              const qty = getItemQty(item.id);
+              return (
+                <motion.div
+                  key={item.id}
+                  layout
+                  className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+                >
+                  {/* Thumbnail */}
+                  <div className="relative w-full pt-[72%] bg-gray-50">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={isAr ? item.nameAr : item.nameEn}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <img src={chickenMascot} alt="" className="h-14 opacity-15" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Details */}
+                  <div className="p-2.5">
+                    <p className="font-bold text-sm text-gray-900 leading-tight line-clamp-2 mb-0.5 min-h-[2.5rem]">
+                      {isAr ? item.nameAr : item.nameEn}
+                    </p>
+                    <p className="text-red-600 font-black text-sm mb-2">
+                      {item.price.toLocaleString()} LL
+                    </p>
+
+                    {qty === 0 ? (
+                      <motion.button
+                        whileTap={{ scale: 0.94 }}
+                        onClick={() => addItem(item)}
+                        className="w-full bg-red-600 hover:bg-red-700 text-white rounded-xl py-2 text-sm font-bold flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <Plus className="w-4 h-4" />
+                        {isAr ? 'أضف' : 'Add'}
+                      </motion.button>
+                    ) : (
+                      <div className="flex items-center justify-between bg-red-50 rounded-xl px-1.5 py-1">
+                        <motion.button
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => updateQuantity(item.id, qty - 1)}
+                          className="w-8 h-8 bg-red-600 text-white rounded-lg flex items-center justify-center font-bold"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </motion.button>
+                        <motion.span
+                          key={qty}
+                          initial={{ scale: 1.4 }}
+                          animate={{ scale: 1 }}
+                          className="font-black text-gray-900 text-lg min-w-[1.5rem] text-center"
+                        >
+                          {qty}
+                        </motion.span>
+                        <motion.button
+                          whileTap={{ scale: 0.88 }}
+                          onClick={() => addItem(item)}
+                          className="w-8 h-8 bg-red-600 text-white rounded-lg flex items-center justify-center font-bold"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </motion.button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
