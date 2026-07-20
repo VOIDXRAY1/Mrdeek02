@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import mrdeekTextLogo from '@assets/mrdeek-text-logo-nobg.png';
 import bucketImg from '@assets/bucket-nobg.png';
+import chickenMascot from '@assets/mrdeek-logo.jpg';
 import { useAppStore } from '@/store/app';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AdminPinDialog } from '@/components/admin-pin-dialog';
@@ -56,25 +57,38 @@ export default function Navbar() {
             </button>
           </AdminPinDialog>
 
-          {/* Right: Bucket cart */}
+          {/* Right: Chicken + Bucket cart */}
           <button
             onClick={() => openCart(true)}
-            className="relative p-1 group"
+            className="relative group"
             aria-label="Cart"
+            style={{ width: 80, height: 72 }}
           >
+            {/* Chicken — big, left side of container */}
+            <img
+              src={chickenMascot}
+              alt="chicken"
+              className="absolute object-cover rounded-full"
+              style={{ width: 50, height: 50, bottom: 4, left: 0, zIndex: 1, border: '2px solid #f0f0f0' }}
+            />
+            {/* Bucket — overlaps in front from right */}
             <img
               src={bucketImg}
               alt="Cart"
-              className="h-11 w-auto object-contain transition-transform group-hover:scale-110"
+              className="absolute object-contain transition-transform group-hover:scale-105"
+              style={{ width: 42, height: 48, bottom: 0, right: 0, zIndex: 2 }}
             />
-            <AnimatePresence>
+            {/* Black number — sits inside bucket opening */}
+            <AnimatePresence mode="popLayout">
               {count > 0 && (
                 <motion.span
                   key={count}
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md"
+                  initial={{ y: 6, opacity: 0, scale: 0.5 }}
+                  animate={{ y: 0, opacity: 1, scale: 1 }}
+                  exit={{ y: 5, opacity: 0, scale: 0.4 }}
+                  transition={{ type: 'spring', stiffness: 600, damping: 22 }}
+                  className="absolute font-black text-gray-900 leading-none"
+                  style={{ fontSize: '1.1rem', bottom: 18, right: 8, zIndex: 3 }}
                 >
                   {count > 99 ? '99+' : count}
                 </motion.span>
