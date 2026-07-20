@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import mrdeekLogo from '@assets/mrdeek-logo.png';
+import mrdeekLogo from '@assets/mrdeek-logo.jpg';
 import { useAppStore } from '@/store/app';
 import { Button } from '@/components/ui/button';
 import { Menu, X } from 'lucide-react';

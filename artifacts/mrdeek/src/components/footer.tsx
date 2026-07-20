@@ -1,4 +1,4 @@
-import mrdeekLogo from '@assets/mrdeek-logo.png';
+import mrdeekLogo from '@assets/mrdeek-logo.jpg';
 import { useAppStore } from '@/store/app';
 
 export default function Footer() {

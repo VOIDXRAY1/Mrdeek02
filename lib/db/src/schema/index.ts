@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -40,6 +40,19 @@ export const offersTable = pgTable("offers", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const ordersTable = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  customerName: text("customer_name").notNull(),
+  customerPhone: text("customer_phone").notNull(),
+  orderType: text("order_type").notNull().default("delivery"), // delivery | pickup
+  deliveryAddress: text("delivery_address"),
+  notes: text("notes"),
+  items: jsonb("items").notNull(), // [{nameAr, nameEn, quantity, price}]
+  totalPrice: integer("total_price").notNull(),
+  status: text("status").notNull().default("new"), // new | confirmed | ready | delivered | cancelled
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const settingsTable = pgTable("settings", {
   id: serial("id").primaryKey(),
   whatsappNumber: text("whatsapp_number").notNull().default("76610104"),
@@ -55,6 +68,7 @@ export const settingsTable = pgTable("settings", {
 export const insertCategorySchema = createInsertSchema(categoriesTable).omit({ id: true, createdAt: true });
 export const insertMenuItemSchema = createInsertSchema(menuItemsTable).omit({ id: true, createdAt: true });
 export const insertOfferSchema = createInsertSchema(offersTable).omit({ id: true, createdAt: true });
+export const insertOrderSchema = createInsertSchema(ordersTable).omit({ id: true, createdAt: true });
 export const insertSettingsSchema = createInsertSchema(settingsTable).omit({ id: true, updatedAt: true });
 
 export type Category = typeof categoriesTable.$inferSelect;
@@ -63,5 +77,7 @@ export type MenuItem = typeof menuItemsTable.$inferSelect;
 export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
 export type Offer = typeof offersTable.$inferSelect;
 export type InsertOffer = z.infer<typeof insertOfferSchema>;
+export type Order = typeof ordersTable.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Settings = typeof settingsTable.$inferSelect;
 export type InsertSettings = z.infer<typeof insertSettingsSchema>;

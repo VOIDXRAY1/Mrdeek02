@@ -13,15 +13,16 @@ export default function CartDrawer() {
   const { items, isOpen, setIsOpen, updateQuantity, removeItem, totalPrice, clearCart } = useCartStore();
   const { lang } = useAppStore();
   const isAr = lang === 'ar';
-  
+
   const [view, setView] = useState<'cart' | 'checkout' | 'success'>('cart');
   const { data: settings } = useGetSettings();
-  
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!isOpen) {
@@ -29,9 +30,39 @@ export default function CartDrawer() {
     }
   }, [isOpen]);
 
-  const submitOrder = () => {
+  const submitOrder = async () => {
     if (!name || !phone || (orderType === 'delivery' && !address)) return;
 
+    setIsSubmitting(true);
+
+    const orderItems = items.map(ci => ({
+      nameAr: ci.item.nameAr,
+      nameEn: ci.item.nameEn,
+      quantity: ci.quantity,
+      price: ci.item.price,
+      subtotal: ci.item.price * ci.quantity,
+    }));
+
+    // Save order to DB
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: name,
+          customerPhone: phone,
+          orderType,
+          deliveryAddress: orderType === 'delivery' ? address : null,
+          notes: notes || null,
+          items: orderItems,
+          totalPrice: totalPrice(),
+        }),
+      });
+    } catch {
+      // Non-blocking — still send WhatsApp even if DB save fails
+    }
+
+    // Build WhatsApp message
     let message = `🍗 طلب جديد - MR. DEEK\n\n`;
     message += `👤 الاسم: ${name}\n`;
     message += `📞 الهاتف: ${phone}\n`;
@@ -40,32 +71,30 @@ export default function CartDrawer() {
       message += `🏠 العنوان: ${address}\n`;
     }
     message += `\n🛒 الطلبات:\n`;
-    
-    items.forEach(cartItem => {
-      const itemName = cartItem.item.nameAr; // always send arabic name for standard
-      message += `- ${itemName} × ${cartItem.quantity} = ${(cartItem.item.price * cartItem.quantity).toLocaleString()} LL\n`;
+    items.forEach(ci => {
+      message += `- ${ci.item.nameAr} × ${ci.quantity} = ${(ci.item.price * ci.quantity).toLocaleString()} LL\n`;
     });
-    
     message += `\n💰 المجموع: ${totalPrice().toLocaleString()} LL\n`;
-    
     if (notes) {
       message += `\n📝 ملاحظات: ${notes}\n`;
     }
 
-    const whatsappNumber = settings?.whatsappNumber || '96170000000';
-    const url = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`;
-    
-    window.open(url, '_blank');
+    const whatsappNumber = settings?.whatsappNumber ?? '76610104';
+    const cleanNumber = whatsappNumber.replace(/[^0-9]/g, '');
+    const waNumber = cleanNumber.startsWith('961') ? cleanNumber : `961${cleanNumber}`;
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank');
+
     clearCart();
     setView('success');
+    setIsSubmitting(false);
   };
 
   const isFormValid = name && phone && (orderType === 'pickup' || address);
 
   return (
     <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetContent 
-        side={isAr ? 'left' : 'right'} 
+      <SheetContent
+        side={isAr ? 'left' : 'right'}
         className="w-full sm:max-w-md bg-secondary border-l-border flex flex-col p-0"
         dir={isAr ? 'rtl' : 'ltr'}
       >
@@ -76,9 +105,11 @@ export default function CartDrawer() {
                 {isAr ? <ArrowRight className="w-6 h-6" /> : <ArrowLeft className="w-6 h-6" />}
               </button>
             )}
-            {view === 'cart' ? (isAr ? 'سلة الطلبات' : 'Your Cart') : 
-             view === 'checkout' ? (isAr ? 'اتمام الطلب' : 'Checkout') : 
-             (isAr ? 'تم بنجاح' : 'Success')}
+            {view === 'cart'
+              ? (isAr ? 'سلة الطلبات' : 'Your Cart')
+              : view === 'checkout'
+              ? (isAr ? 'اتمام الطلب' : 'Checkout')
+              : (isAr ? 'تم بنجاح' : 'Success')}
           </SheetTitle>
         </SheetHeader>
 
@@ -96,8 +127,8 @@ export default function CartDrawer() {
                 items.map((cartItem) => (
                   <div key={cartItem.item.id} className="flex gap-4 bg-background p-4 rounded-xl border border-border shadow-sm">
                     {cartItem.item.imageUrl ? (
-                      <div 
-                        className="w-20 h-20 rounded-lg bg-cover bg-center shrink-0" 
+                      <div
+                        className="w-20 h-20 rounded-lg bg-cover bg-center shrink-0"
                         style={{ backgroundImage: `url(${cartItem.item.imageUrl})` }}
                       />
                     ) : (
@@ -116,21 +147,21 @@ export default function CartDrawer() {
                       </div>
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center gap-3 bg-secondary rounded-full p-1 border border-border">
-                          <button 
+                          <button
                             className="w-8 h-8 flex items-center justify-center bg-background rounded-full hover:text-primary transition-colors"
                             onClick={() => updateQuantity(cartItem.item.id, cartItem.quantity - 1)}
                           >
                             <Minus className="w-4 h-4" />
                           </button>
                           <span className="font-bold w-4 text-center">{cartItem.quantity}</span>
-                          <button 
+                          <button
                             className="w-8 h-8 flex items-center justify-center bg-background rounded-full hover:text-primary transition-colors"
                             onClick={() => updateQuantity(cartItem.item.id, cartItem.quantity + 1)}
                           >
                             <Plus className="w-4 h-4" />
                           </button>
                         </div>
-                        <button 
+                        <button
                           onClick={() => removeItem(cartItem.item.id)}
                           className="text-muted-foreground hover:text-destructive transition-colors p-2"
                         >
@@ -164,16 +195,16 @@ export default function CartDrawer() {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-base">{isAr ? 'الاسم' : 'Name'} *</Label>
-                  <Input 
+                  <Input
                     value={name} onChange={(e) => setName(e.target.value)}
                     className="h-12 text-lg bg-background"
                     placeholder={isAr ? 'اسمك الكريم' : 'Your name'}
                   />
                 </div>
-                
+
                 <div className="space-y-2">
                   <Label className="text-base">{isAr ? 'رقم الهاتف' : 'Phone'} *</Label>
-                  <Input 
+                  <Input
                     type="tel"
                     value={phone} onChange={(e) => setPhone(e.target.value)}
                     className="h-12 text-lg bg-background"
@@ -185,7 +216,7 @@ export default function CartDrawer() {
                 {orderType === 'delivery' && (
                   <div className="space-y-2">
                     <Label className="text-base">{isAr ? 'عنوان التوصيل' : 'Address'} *</Label>
-                    <Textarea 
+                    <Textarea
                       value={address} onChange={(e) => setAddress(e.target.value)}
                       className="min-h-24 text-lg bg-background resize-none"
                       placeholder={isAr ? 'المنطقة، الشارع، المبنى...' : 'Area, street, building...'}
@@ -195,7 +226,7 @@ export default function CartDrawer() {
 
                 <div className="space-y-2">
                   <Label className="text-base">{isAr ? 'ملاحظات (اختياري)' : 'Notes (Optional)'}</Label>
-                  <Textarea 
+                  <Textarea
                     value={notes} onChange={(e) => setNotes(e.target.value)}
                     className="min-h-20 text-lg bg-background resize-none"
                     placeholder={isAr ? 'بدون حار، كاتشب زيادة...' : 'No spicy, extra ketchup...'}
@@ -214,11 +245,11 @@ export default function CartDrawer() {
                 {isAr ? 'تم تجهيز طلبك' : 'Order Ready'}
               </h3>
               <p className="text-muted-foreground text-lg mb-8">
-                {isAr 
-                  ? 'تم إرسال طلبك عبر الواتساب. سنقوم بتأكيد الطلب معك قريباً.' 
+                {isAr
+                  ? 'تم إرسال طلبك عبر الواتساب. سنقوم بتأكيد الطلب معك قريباً.'
                   : 'Your order was sent via WhatsApp. We will confirm with you shortly.'}
               </p>
-              <Button 
+              <Button
                 onClick={() => setIsOpen(false)}
                 className="w-full h-14 text-xl font-bold rounded-xl"
               >
@@ -234,7 +265,7 @@ export default function CartDrawer() {
               <span className="text-xl font-bold">{isAr ? 'المجموع' : 'Total'}</span>
               <span className="text-2xl font-black text-primary">{totalPrice().toLocaleString()} LL</span>
             </div>
-            <Button 
+            <Button
               onClick={() => setView('checkout')}
               className="w-full h-14 text-xl font-black uppercase rounded-xl shadow-lg hover:shadow-primary/25 transition-all"
             >
@@ -249,12 +280,14 @@ export default function CartDrawer() {
               <span className="text-lg font-bold">{isAr ? 'المجموع' : 'Total'}</span>
               <span className="text-xl font-black text-primary">{totalPrice().toLocaleString()} LL</span>
             </div>
-            <Button 
+            <Button
               onClick={submitOrder}
-              disabled={!isFormValid}
+              disabled={!isFormValid || isSubmitting}
               className="w-full h-14 text-xl font-black uppercase rounded-xl bg-[#25D366] hover:bg-[#128C7E] text-white shadow-lg disabled:opacity-50 transition-all flex items-center justify-center gap-3"
             >
-              {isAr ? 'إرسال الطلب على واتساب' : 'Send via WhatsApp'}
+              {isSubmitting
+                ? (isAr ? 'جاري الإرسال...' : 'Sending...')
+                : (isAr ? 'إرسال الطلب على واتساب' : 'Send via WhatsApp')}
             </Button>
           </div>
         )}
