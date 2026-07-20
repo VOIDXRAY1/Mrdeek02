@@ -23,7 +23,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 z-40 shadow-sm">
+      <nav className="fixed top-0 left-0 right-0 h-24 bg-white border-b border-gray-200 z-40 shadow-sm">
         <div className="max-w-screen-xl mx-auto px-4 h-full flex items-center justify-between">
 
           {/* Left: Hamburger */}
@@ -39,12 +39,20 @@ export default function Navbar() {
 
           {/* Center: MR. DEEK logo */}
           <AdminPinDialog>
-            <button className="absolute left-1/2 -translate-x-1/2">
-              <img
-                src={mrdeekTextLogo}
-                alt="MR. DEEK"
-                className="h-16 object-contain select-none"
-              />
+            <button className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+              <span
+                className="select-none font-black tracking-wider leading-none"
+                style={{
+                  fontSize: '2rem',
+                  WebkitTextStroke: '3px #c0392b',
+                  color: '#f1c40f',
+                  textShadow: '2px 2px 0 #c0392b, -1px -1px 0 #c0392b',
+                  fontFamily: 'Impact, Arial Black, sans-serif',
+                  letterSpacing: '0.05em',
+                }}
+              >
+                MR. DEEK
+              </span>
             </button>
           </AdminPinDialog>
 
