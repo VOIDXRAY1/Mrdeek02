@@ -1,31 +1,26 @@
 import { useGetSettings } from '@workspace/api-client-react';
-import { SiWhatsapp, SiInstagram } from 'react-icons/si';
+import { SiWhatsapp } from 'react-icons/si';
 
+/* WhatsApp only — fixed bottom-right like KFC accessibility icon */
 export default function FloatingSocials() {
   const { data: settings } = useGetSettings();
 
+  if (!settings?.whatsappNumber) return null;
+
   return (
-    <div className="fixed bottom-24 right-4 z-30 flex flex-col gap-3">
-      {settings?.instagramHandle && (
-        <a 
-          href={`https://instagram.com/${settings.instagramHandle}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-12 h-12 rounded-full bg-gradient-to-tr from-yellow-400 via-red-500 to-purple-500 flex items-center justify-center text-white shadow-lg hover:scale-110 transition-transform"
-        >
-          <SiInstagram className="w-6 h-6" />
-        </a>
-      )}
-      {settings?.whatsappNumber && (
-        <a 
-          href={`https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-12 h-12 rounded-full bg-[#25D366] flex items-center justify-center text-white shadow-lg hover:scale-110 transition-transform"
-        >
-          <SiWhatsapp className="w-7 h-7" />
-        </a>
-      )}
-    </div>
+    <a
+      href={`https://wa.me/961${settings.whatsappNumber.replace(/[^0-9]/g, '')}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="fixed bottom-16 right-4 z-40 w-13 h-13 rounded-full flex items-center justify-center text-white shadow-xl"
+      style={{
+        width: 52,
+        height: 52,
+        background: '#25D366',
+        boxShadow: '0 4px 16px rgba(37,211,102,0.4)',
+      }}
+    >
+      <SiWhatsapp className="w-7 h-7" />
+    </a>
   );
 }

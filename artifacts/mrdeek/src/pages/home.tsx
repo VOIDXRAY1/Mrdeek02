@@ -6,6 +6,8 @@ import { useAppStore } from '@/store/app';
 import chickenMascot from '@assets/chicken-mascot-nobg.png';
 import chickenLogo from '@assets/mrdeek-logo.jpg';
 import heroBg from '../assets/hero-bg.jpg';
+import { SiInstagram } from 'react-icons/si';
+import { Plus, Minus } from 'lucide-react';
 
 /* ── Static hero slides (animated Ken-Burns on each) ── */
 const HERO_SLIDES = [
@@ -35,10 +37,17 @@ const HERO_SLIDES = [
   },
 ];
 
+const FOOTER_LINKS = [
+  { labelAr: 'القائمة', labelEn: 'Products', href: '/menu' },
+  { labelAr: 'اوجد MR. DEEK', labelEn: 'Find MR. DEEK', href: '/location' },
+  { labelAr: 'تواصل معنا', labelEn: 'Contact Us', href: '#' },
+];
+
 export default function Home() {
   const { lang } = useAppStore();
   const isAr = lang === 'ar';
   const [slide, setSlide] = useState(0);
+  const [openLink, setOpenLink] = useState<number | null>(null);
 
   const { data: settings } = useGetSettings();
   const { data: offers } = useGetOffers({ params: { activeOnly: true } });
@@ -209,6 +218,86 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* ══════════ KFC-STYLE FOOTER SECTION ══════════ */}
+      <section style={{ background: '#f4f4f4', borderTop: '4px solid #d2202d' }}>
+
+        {/* Logo */}
+        <div className="flex flex-col items-center pt-8 pb-5" style={{ borderBottom: '1px solid #e0e0e0' }}>
+          <img
+            src={chickenLogo}
+            alt="MR. DEEK"
+            className="rounded-full object-cover mb-3"
+            style={{ width: 60, height: 60, border: '2.5px solid #d2202d' }}
+          />
+          <span
+            className="font-black leading-none"
+            style={{
+              fontFamily: '"Bebas Neue", "Arial Black", sans-serif',
+              fontSize: '1.6rem',
+              letterSpacing: '0.07em',
+              background: 'linear-gradient(175deg, #fcee1d 0%, #f8a91c 50%, #fcee1d 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              filter: 'drop-shadow(1px 1px 0px #d2202d)',
+            }}
+          >
+            MR. DEEK
+          </span>
+        </div>
+
+        {/* Accordion links */}
+        <div style={{ borderBottom: '1px solid #e0e0e0' }}>
+          {FOOTER_LINKS.map((item, i) => (
+            <div key={i} style={{ borderBottom: '1px solid #e8e8e8' }}>
+              <button
+                onClick={() => setOpenLink(openLink === i ? null : i)}
+                className="w-full flex items-center justify-between px-5 py-4"
+              >
+                <span className="font-black text-gray-900 text-base uppercase tracking-wide">
+                  {isAr ? item.labelAr : item.labelEn}
+                </span>
+                {openLink === i
+                  ? <Minus className="w-4 h-4 flex-shrink-0" style={{ color: '#d2202d' }} />
+                  : <Plus className="w-4 h-4 flex-shrink-0 text-gray-400" />}
+              </button>
+              {openLink === i && (
+                <div className="px-5 pb-4">
+                  <Link href={item.href} className="text-sm font-bold" style={{ color: '#d2202d' }}>
+                    {isAr ? `اذهب إلى ${item.labelAr}` : `Go to ${item.labelEn}`} →
+                  </Link>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* LET'S GET SOCIAL */}
+        <div className="px-5 pt-7 pb-4 text-center">
+          <p className="text-xs font-black uppercase tracking-widest text-gray-900 mb-5">
+            {isAr ? 'تابعنا' : "Let's Get Social"}
+          </p>
+          <div className="flex justify-center gap-5">
+            {settings?.instagramHandle && (
+              <a
+                href={`https://instagram.com/${settings.instagramHandle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-12 h-12 rounded-full flex items-center justify-center text-white shadow-md"
+                style={{ background: 'linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)' }}
+              >
+                <SiInstagram className="w-6 h-6" />
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Copyright */}
+        <p className="text-center text-xs text-gray-400 font-medium pb-6">
+          © {new Date().getFullYear()} MR. DEEK.{' '}
+          {isAr ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
+        </p>
+      </section>
 
     </div>
   );

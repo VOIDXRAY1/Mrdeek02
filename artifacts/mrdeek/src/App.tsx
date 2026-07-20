@@ -37,7 +37,7 @@ function App() {
         <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-background text-foreground selection:bg-primary selection:text-white">
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
             <Navbar />
-            <main className="flex-1 flex flex-col pt-16 pb-14">
+            <main className="flex flex-col pt-16 pb-14">
               <Router />
             </main>
             <Footer />
