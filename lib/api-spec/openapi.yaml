@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Mr. Deek Restaurant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: categories
+    description: Menu categories
+  - name: menuItems
+    description: Menu items
+  - name: settings
+    description: Restaurant settings
+  - name: admin
+    description: Admin authentication
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,254 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Updated category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /menu-items:
+    get:
+      operationId: getMenuItems
+      tags: [menuItems]
+      summary: List all menu items
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: available
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of menu items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuItem"
+    post:
+      operationId: createMenuItem
+      tags: [menuItems]
+      summary: Create a menu item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemInput"
+      responses:
+        "201":
+          description: Created menu item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+
+  /menu-items/summary:
+    get:
+      operationId: getMenuSummary
+      tags: [menuItems]
+      summary: Get menu summary stats
+      responses:
+        "200":
+          description: Menu summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuSummary"
+
+  /menu-items/{id}:
+    patch:
+      operationId: updateMenuItem
+      tags: [menuItems]
+      summary: Update a menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MenuItemUpdate"
+      responses:
+        "200":
+          description: Updated menu item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MenuItem"
+    delete:
+      operationId: deleteMenuItem
+      tags: [menuItems]
+      summary: Delete a menu item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get restaurant settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update restaurant settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login with PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid PIN
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Check admin session
+      responses:
+        "200":
+          description: Session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Not authenticated
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +286,208 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        icon:
+          type: ["string", "null"]
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, nameAr, nameEn, sortOrder, createdAt]
+
+    CategoryInput:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+      required: [nameAr, nameEn]
+
+    CategoryUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        icon:
+          type: string
+        sortOrder:
+          type: integer
+
+    MenuItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        descriptionAr:
+          type: ["string", "null"]
+        descriptionEn:
+          type: ["string", "null"]
+        price:
+          type: integer
+        imageUrl:
+          type: ["string", "null"]
+        categoryId:
+          type: integer
+        categoryNameAr:
+          type: string
+        categoryNameEn:
+          type: string
+        available:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, nameAr, nameEn, price, categoryId, categoryNameAr, categoryNameEn, available, featured, sortOrder, createdAt]
+
+    MenuItemInput:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        price:
+          type: integer
+        imageUrl:
+          type: string
+        categoryId:
+          type: integer
+        available:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+      required: [nameAr, nameEn, price, categoryId]
+
+    MenuItemUpdate:
+      type: object
+      properties:
+        nameAr:
+          type: string
+        nameEn:
+          type: string
+        descriptionAr:
+          type: string
+        descriptionEn:
+          type: string
+        price:
+          type: integer
+        imageUrl:
+          type: string
+        categoryId:
+          type: integer
+        available:
+          type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    MenuSummary:
+      type: object
+      properties:
+        totalItems:
+          type: integer
+        totalCategories:
+          type: integer
+        featuredItems:
+          type: integer
+        categoryCounts:
+          type: array
+          items:
+            type: object
+            properties:
+              categoryId:
+                type: integer
+              categoryNameAr:
+                type: string
+              categoryNameEn:
+                type: string
+              count:
+                type: integer
+            required: [categoryId, categoryNameAr, categoryNameEn, count]
+      required: [totalItems, totalCategories, featuredItems, categoryCounts]
+
+    Settings:
+      type: object
+      properties:
+        id:
+          type: integer
+        whatsappNumber:
+          type: string
+        instagramHandle:
+          type: string
+        restaurantNameAr:
+          type: string
+        restaurantNameEn:
+          type: string
+        branchAddress:
+          type: string
+        adminPin:
+          type: string
+        heroImageUrl:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+      required: [id, whatsappNumber, instagramHandle, restaurantNameAr, restaurantNameEn, branchAddress, adminPin, updatedAt]
+
+    SettingsUpdate:
+      type: object
+      properties:
+        whatsappNumber:
+          type: string
+        instagramHandle:
+          type: string
+        restaurantNameAr:
+          type: string
+        restaurantNameEn:
+          type: string
+        branchAddress:
+          type: string
+        adminPin:
+          type: string
+        heroImageUrl:
+          type: string
+
+    AdminLoginInput:
+      type: object
+      properties:
+        pin:
+          type: string
+      required: [pin]
+
+    AdminSession:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+      required: [authenticated]

@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Mr. Deek - مطعم الديك"
+version = "1.0.0"
+id = "artifacts/mrdeek"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18514
+
+[services.development]
+run = "pnpm --filter @workspace/mrdeek run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mrdeek", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/mrdeek/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18514"
+BASE_PATH = "/"

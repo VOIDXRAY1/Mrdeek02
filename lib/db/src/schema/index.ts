@@ -1,20 +1,50 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
-//
-// Each model/table should ideally be split into different files.
-// Each model/table should define a Drizzle table, insert schema, and types:
-//
-//   import { pgTable, text, serial } from "drizzle-orm/pg-core";
-//   import { createInsertSchema } from "drizzle-zod";
-//   import { z } from "zod/v4";
-//
-//   export const postsTable = pgTable("posts", {
-//     id: serial("id").primaryKey(),
-//     title: text("title").notNull(),
-//   });
-//
-//   export const insertPostSchema = createInsertSchema(postsTable).omit({ id: true });
-//   export type InsertPost = z.infer<typeof insertPostSchema>;
-//   export type Post = typeof postsTable.$inferSelect;
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
 
-export {}
+export const categoriesTable = pgTable("categories", {
+  id: serial("id").primaryKey(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const menuItemsTable = pgTable("menu_items", {
+  id: serial("id").primaryKey(),
+  nameAr: text("name_ar").notNull(),
+  nameEn: text("name_en").notNull(),
+  descriptionAr: text("description_ar"),
+  descriptionEn: text("description_en"),
+  price: integer("price").notNull(),
+  imageUrl: text("image_url"),
+  categoryId: integer("category_id").notNull().references(() => categoriesTable.id),
+  available: boolean("available").notNull().default(true),
+  featured: boolean("featured").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const settingsTable = pgTable("settings", {
+  id: serial("id").primaryKey(),
+  whatsappNumber: text("whatsapp_number").notNull().default("76610104"),
+  instagramHandle: text("instagram_handle").notNull().default("mrdeek.lb"),
+  restaurantNameAr: text("restaurant_name_ar").notNull().default("MR. DEEK"),
+  restaurantNameEn: text("restaurant_name_en").notNull().default("MR. DEEK"),
+  branchAddress: text("branch_address").notNull().default("Zefta, Nabatieh"),
+  adminPin: text("admin_pin").notNull().default("1234"),
+  heroImageUrl: text("hero_image_url"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertCategorySchema = createInsertSchema(categoriesTable).omit({ id: true, createdAt: true });
+export const insertMenuItemSchema = createInsertSchema(menuItemsTable).omit({ id: true, createdAt: true });
+export const insertSettingsSchema = createInsertSchema(settingsTable).omit({ id: true, updatedAt: true });
+
+export type Category = typeof categoriesTable.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type MenuItem = typeof menuItemsTable.$inferSelect;
+export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
+export type Settings = typeof settingsTable.$inferSelect;
+export type InsertSettings = z.infer<typeof insertSettingsSchema>;
