@@ -21,31 +21,38 @@ export default function Navbar() {
   return (
     <>
       {/* ── Top Navbar ── */}
-      <nav className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-40 shadow-sm">
-        <div className="h-full px-4 flex items-center justify-between">
+      <nav className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-40"
+        style={{ boxShadow: '0 2px 12px rgba(210,32,45,0.10)' }}>
+        <div className="h-full px-3 flex items-center justify-between">
 
-          {/* Left: Hamburger */}
+          {/* Left: Hamburger — brand red */}
           <button
             onClick={() => setIsMenuOpen(true)}
             className="flex flex-col gap-[5px] p-2 group"
             aria-label="Menu"
           >
-            <span className="block w-6 h-[2px] bg-gray-900 rounded group-hover:bg-red-600 transition-colors" />
-            <span className="block w-6 h-[2px] bg-gray-900 rounded group-hover:bg-red-600 transition-colors" />
-            <span className="block w-6 h-[2px] bg-gray-900 rounded group-hover:bg-red-600 transition-colors" />
+            <span className="block w-6 h-[2.5px] rounded-full transition-colors" style={{ background: '#d2202d' }} />
+            <span className="block w-5 h-[2.5px] rounded-full transition-colors" style={{ background: '#f8a91c' }} />
+            <span className="block w-6 h-[2.5px] rounded-full transition-colors" style={{ background: '#d2202d' }} />
           </button>
 
-          {/* Center: MR. DEEK name */}
+          {/* Center: MR. DEEK — fancy gradient + 3D shadow */}
           <AdminPinDialog>
-            <button className="absolute left-1/2 -translate-x-1/2">
+            <button className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
               <span
-                className="select-none font-black leading-none tracking-wide"
+                className="select-none font-black leading-none tracking-widest"
                 style={{
-                  fontSize: '1.75rem',
-                  color: '#f1c40f',
-                  WebkitTextStroke: '2.5px #c0392b',
-                  textShadow: '1px 1px 0 #c0392b',
-                  fontFamily: 'Impact, Arial Black, sans-serif',
+                  fontFamily: '"Arial Black", Impact, sans-serif',
+                  fontSize: '1.9rem',
+                  /* gradient fill via background-clip */
+                  background: 'linear-gradient(180deg, #fcee1d 0%, #f8a91c 55%, #fcee1d 100%)',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                  /* bold 3-D outline via multiple shadows */
+                  filter:
+                    'drop-shadow(0px 0px 1px #d2202d) drop-shadow(0px 1px 0px #d2202d) drop-shadow(1px 0px 0px #d2202d) drop-shadow(-1px 0px 0px #d2202d) drop-shadow(0px -1px 0px #d2202d) drop-shadow(2px 3px 0px #8a0e19)',
+                  letterSpacing: '0.06em',
                 }}
               >
                 MR. DEEK
@@ -53,40 +60,71 @@ export default function Navbar() {
             </button>
           </AdminPinDialog>
 
-          {/* Right: Bucket + chicken */}
+          {/* Right: Chicken logo + Bucket — upgraded */}
           <button
             onClick={() => openCart(true)}
             className="relative group"
             aria-label="Cart"
-            style={{ width: 72, height: 52 }}
+            style={{ width: 80, height: 56 }}
           >
-            {/* Chicken behind */}
-            <img
+            {/* Chicken logo — bigger, prominent ring */}
+            <motion.img
               src={chickenLogo}
               alt=""
+              whileHover={{ scale: 1.08 }}
               className="absolute rounded-full object-cover"
-              style={{ width: 38, height: 38, bottom: 2, left: 0, zIndex: 1, border: '1.5px solid #eee' }}
+              style={{
+                width: 46,
+                height: 46,
+                bottom: 2,
+                left: 0,
+                zIndex: 1,
+                border: '2.5px solid #d2202d',
+                boxShadow: '0 2px 8px rgba(210,32,45,0.35)',
+              }}
             />
-            {/* Bucket in front */}
-            <img
+
+            {/* Bucket — bigger, glow */}
+            <motion.img
               src={bucketImg}
               alt="Cart"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.93 }}
               className="absolute object-contain"
-              style={{ width: 36, height: 42, bottom: 0, right: 0, zIndex: 2 }}
+              style={{
+                width: 42,
+                height: 50,
+                bottom: 0,
+                right: 0,
+                zIndex: 2,
+                filter: 'drop-shadow(0 3px 6px rgba(210,32,45,0.4))',
+              }}
             />
-            {/* Count — black, no circle */}
+
+            {/* Count badge — brand colors */}
             <AnimatePresence mode="popLayout">
               {count > 0 && (
                 <motion.span
                   key={count}
-                  initial={{ y: 8, opacity: 0, scale: 0.4 }}
+                  initial={{ y: 10, opacity: 0, scale: 0.3 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
-                  exit={{ y: 6, opacity: 0, scale: 0.3 }}
-                  transition={{ type: 'spring', stiffness: 700, damping: 24 }}
-                  className="absolute font-black text-gray-900 leading-none pointer-events-none"
-                  style={{ fontSize: '1rem', bottom: 16, right: 7, zIndex: 4 }}
+                  exit={{ y: 8, opacity: 0, scale: 0.2 }}
+                  transition={{ type: 'spring', stiffness: 700, damping: 20 }}
+                  className="absolute font-black leading-none pointer-events-none flex items-center justify-center rounded-full"
+                  style={{
+                    fontSize: '0.7rem',
+                    width: 18,
+                    height: 18,
+                    bottom: 26,
+                    right: 4,
+                    zIndex: 5,
+                    background: '#fcee1d',
+                    color: '#d2202d',
+                    border: '1.5px solid #d2202d',
+                    boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
+                  }}
                 >
-                  {count > 99 ? '99+' : count}
+                  {count > 9 ? '9+' : count}
                 </motion.span>
               )}
             </AnimatePresence>
