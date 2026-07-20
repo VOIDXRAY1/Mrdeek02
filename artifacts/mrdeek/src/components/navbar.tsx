@@ -74,24 +74,7 @@ export default function Navbar() {
             aria-label="Cart"
             style={{ width: 96, height: 58 }}
           >
-            {/* Chicken logo — pulled further left */}
-            <motion.img
-              src={chickenLogo}
-              alt=""
-              whileHover={{ scale: 1.08 }}
-              className="absolute rounded-full object-cover"
-              style={{
-                width: 44,
-                height: 44,
-                bottom: 4,
-                left: 0,
-                zIndex: 1,
-                border: '2.5px solid #d2202d',
-                boxShadow: '0 2px 8px rgba(210,32,45,0.35)',
-              }}
-            />
-
-            {/* Bucket — bigger, right side */}
+            {/* Bucket — left side (swapped) */}
             <motion.img
               src={bucketImg}
               alt="Cart"
@@ -102,9 +85,26 @@ export default function Navbar() {
                 width: 52,
                 height: 60,
                 bottom: 0,
-                right: 0,
+                left: 0,
                 zIndex: 2,
                 filter: 'drop-shadow(0 3px 8px rgba(210,32,45,0.45))',
+              }}
+            />
+
+            {/* Chicken logo — right side, white border (swapped) */}
+            <motion.img
+              src={chickenLogo}
+              alt=""
+              whileHover={{ scale: 1.08 }}
+              className="absolute rounded-full object-cover"
+              style={{
+                width: 44,
+                height: 44,
+                bottom: 4,
+                right: 0,
+                zIndex: 1,
+                border: '2.5px solid #ffffff',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
               }}
             />
 
