@@ -1,34 +1,19 @@
 import { Router } from "express";
-import { db, settingsTable } from "@workspace/db";
+
+const ADMIN_EMAILS = ["77mhll@gmail.com", "mrdeek2025@hotmail.com"];
 
 const router = Router();
 
-async function getAdminPin(): Promise<string> {
-  const settings = await db.select().from(settingsTable).limit(1);
-  return settings[0]?.adminPin ?? "1234";
-}
-
-router.post("/login", async (req, res) => {
-  try {
-    const { pin } = req.body;
-    if (!pin) { res.status(400).json({ error: "PIN required" }); return; }
-    const adminPin = await getAdminPin();
-    if (pin !== adminPin) { res.status(401).json({ error: "Invalid PIN" }); return; }
-    (req.session as any).adminAuthenticated = true;
-    res.json({ authenticated: true });
-  } catch (err) {
-    req.log.error(err);
-    res.status(500).json({ error: "Login failed" });
-  }
-});
-
 router.post("/logout", (req, res) => {
-  req.session.destroy(() => { res.json({ success: true }); });
+  req.session.destroy(() => {
+    res.json({ success: true });
+  });
 });
 
 router.get("/me", (req, res) => {
-  if ((req.session as any).adminAuthenticated) {
-    res.json({ authenticated: true });
+  const email = (req.session as any).adminEmail as string | undefined;
+  if (email && ADMIN_EMAILS.includes(email)) {
+    res.json({ authenticated: true, email });
   } else {
     res.status(401).json({ authenticated: false });
   }

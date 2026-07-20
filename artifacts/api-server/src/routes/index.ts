@@ -6,6 +6,7 @@ import offersRouter from "./offers";
 import ordersRouter from "./orders";
 import settingsRouter from "./settings";
 import adminRouter from "./admin";
+import authRouter from "./auth";
 import uploadRouter from "./upload";
 
 const router: IRouter = Router();
@@ -17,6 +18,7 @@ router.use("/offers", offersRouter);
 router.use("/orders", ordersRouter);
 router.use("/settings", settingsRouter);
 router.use("/admin", adminRouter);
+router.use("/auth", authRouter);
 router.use("/upload", uploadRouter);
 
 export default router;

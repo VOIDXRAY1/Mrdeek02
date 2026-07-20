@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGetSettings, useGetOffers } from '@workspace/api-client-react';
@@ -7,7 +7,77 @@ import chickenMascot from '@assets/chicken-mascot-nobg.png';
 import chickenLogo from '@assets/mrdeek-logo-clean.png';
 import heroBg from '../assets/hero-bg.jpg';
 import { SiInstagram } from 'react-icons/si';
-import { Plus, Minus } from 'lucide-react';
+import { Plus, Minus, Mail, CheckCircle, Lock } from 'lucide-react';
+
+/* ── Inline admin login widget for the footer ── */
+const API_BASE = import.meta.env.BASE_URL?.replace(/\/$/, '') ?? '';
+
+function AdminLoginInline() {
+  const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setLoading(true); setErr('');
+    try {
+      const res = await fetch(`${API_BASE}/api/auth/send-link`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+        credentials: 'include',
+      });
+      if (res.ok) { setSent(true); }
+      else { const d = await res.json().catch(() => ({})); setErr(d.error ?? 'غير مصرح'); }
+    } catch { setErr('تعذّر الاتصال'); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <div className="border-t px-5 py-4 text-center" style={{ borderColor: '#e8e8e8' }}>
+      {!open ? (
+        <button
+          onClick={() => { setOpen(true); setTimeout(() => inputRef.current?.focus(), 100); }}
+          className="text-xs text-gray-300 hover:text-gray-500 transition-colors flex items-center gap-1.5 mx-auto"
+        >
+          <Lock className="w-3 h-3" />
+          Admin
+        </button>
+      ) : sent ? (
+        <div className="flex flex-col items-center gap-2 py-2">
+          <CheckCircle className="w-8 h-8 text-green-500" />
+          <p className="text-sm font-bold text-gray-700">تحقق من بريدك الإلكتروني!</p>
+          <p className="text-xs text-gray-400">انقر على الرابط في الإيميل لتسجيل الدخول</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSend} className="flex gap-2 max-w-xs mx-auto">
+          <input
+            ref={inputRef}
+            type="email"
+            value={email}
+            onChange={e => { setEmail(e.target.value); setErr(''); }}
+            placeholder="البريد الإلكتروني"
+            className="flex-1 text-sm border border-gray-200 rounded-lg px-3 py-2 outline-none focus:border-red-400"
+            dir="ltr"
+          />
+          <button
+            type="submit"
+            disabled={loading || !email.trim()}
+            className="px-3 py-2 rounded-lg text-white text-sm font-bold disabled:opacity-50"
+            style={{ background: '#d2202d' }}
+          >
+            {loading ? '...' : <Mail className="w-4 h-4" />}
+          </button>
+        </form>
+      )}
+      {err && <p className="text-xs text-red-500 mt-1">{err}</p>}
+    </div>
+  );
+}
 
 /* ── Static hero slides (animated Ken-Burns on each) ── */
 const HERO_SLIDES = [
@@ -227,8 +297,8 @@ export default function Home() {
           <img
             src={chickenLogo}
             alt="MR. DEEK"
-            className="rounded-full object-cover mb-3"
-            style={{ width: 60, height: 60, border: '2.5px solid #d2202d' }}
+            className="object-contain mb-3"
+            style={{ width: 80, height: 80 }}
           />
           <span
             className="font-black leading-none"
@@ -273,7 +343,7 @@ export default function Home() {
         </div>
 
         {/* LET'S GET SOCIAL */}
-        <div className="px-5 pt-7 pb-4 text-center">
+        <div id="social-section" className="px-5 pt-7 pb-4 text-center">
           <p className="text-xs font-black uppercase tracking-widest text-gray-900 mb-5">
             {isAr ? 'تابعنا' : "Let's Get Social"}
           </p>
@@ -291,6 +361,9 @@ export default function Home() {
             )}
           </div>
         </div>
+
+        {/* Admin login — discreet, email-based */}
+        <AdminLoginInline />
 
         {/* Copyright */}
         <p className="text-center text-xs text-gray-400 font-medium pb-6">

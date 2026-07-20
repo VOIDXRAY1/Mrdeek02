@@ -67,14 +67,14 @@ export default function Navbar() {
             </button>
           </AdminPinDialog>
 
-          {/* Right: Chicken logo + Bucket — upgraded */}
+          {/* Right: Chicken logo + Bucket */}
           <button
             onClick={() => openCart(true)}
-            className="relative group"
+            className="relative group overflow-visible"
             aria-label="Cart"
-            style={{ width: 96, height: 58 }}
+            style={{ width: 116, height: 64 }}
           >
-            {/* Bucket — left side (swapped) */}
+            {/* Bucket — left side */}
             <motion.img
               src={bucketImg}
               alt="Cart"
@@ -91,20 +91,18 @@ export default function Navbar() {
               }}
             />
 
-            {/* Chicken logo — right side, white border (swapped) */}
+            {/* Chicken logo — right side, large, overflows navbar top */}
             <motion.img
               src={chickenLogo}
               alt=""
               whileHover={{ scale: 1.08 }}
-              className="absolute rounded-full object-cover"
+              className="absolute object-contain"
               style={{
-                width: 44,
-                height: 44,
-                bottom: 4,
-                right: 0,
+                width: 90,
+                height: 90,
+                bottom: 0,
+                right: -4,
                 zIndex: 1,
-                border: '2.5px solid #ffffff',
-                boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
               }}
             />
 
