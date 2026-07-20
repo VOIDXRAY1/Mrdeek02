@@ -82,19 +82,6 @@ export default function Home() {
         )}
       </section>
 
-      {/* ── Big Red ORDER NOW Banner ── */}
-      <section className="bg-red-600">
-        <Link href="/menu">
-          <motion.div
-            whileTap={{ scale: 0.98 }}
-            className="w-full py-5 flex items-center justify-center cursor-pointer"
-          >
-            <span className="text-white text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-widest">
-              {isAr ? '🍗  اطلب الآن  🍗' : '🍗  ORDER NOW  🍗'}
-            </span>
-          </motion.div>
-        </Link>
-      </section>
 
       {/* ── Offers Row (if any) ── */}
       {offers && offers.length > 0 && (
