@@ -16,5 +16,21 @@ export interface Settings {
   adminPin: string;
   /** @nullable */
   heroImageUrl?: string | null;
+  heroTitleLine1Ar?: string;
+  heroTitleLine1En?: string;
+  heroTitleLine2Ar?: string;
+  heroTitleLine2En?: string;
+  heroTitleLine3Ar?: string;
+  heroTitleLine3En?: string;
+  heroSubtitleAr?: string;
+  heroSubtitleEn?: string;
+  heroCTATextAr?: string;
+  heroCTATextEn?: string;
+  marqueeTextAr?: string;
+  marqueeTextEn?: string;
+  offersSectionTitleAr?: string;
+  offersSectionTitleEn?: string;
+  footerTaglineAr?: string;
+  footerTaglineEn?: string;
   updatedAt: string;
 }

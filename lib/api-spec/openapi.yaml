@@ -600,6 +600,38 @@ components:
           type: string
         heroImageUrl:
           type: ["string", "null"]
+        heroTitleLine1Ar:
+          type: string
+        heroTitleLine1En:
+          type: string
+        heroTitleLine2Ar:
+          type: string
+        heroTitleLine2En:
+          type: string
+        heroTitleLine3Ar:
+          type: string
+        heroTitleLine3En:
+          type: string
+        heroSubtitleAr:
+          type: string
+        heroSubtitleEn:
+          type: string
+        heroCTATextAr:
+          type: string
+        heroCTATextEn:
+          type: string
+        marqueeTextAr:
+          type: string
+        marqueeTextEn:
+          type: string
+        offersSectionTitleAr:
+          type: string
+        offersSectionTitleEn:
+          type: string
+        footerTaglineAr:
+          type: string
+        footerTaglineEn:
+          type: string
         updatedAt:
           type: string
       required: [id, whatsappNumber, instagramHandle, restaurantNameAr, restaurantNameEn, branchAddress, adminPin, updatedAt]
@@ -620,6 +652,38 @@ components:
         adminPin:
           type: string
         heroImageUrl:
+          type: string
+        heroTitleLine1Ar:
+          type: string
+        heroTitleLine1En:
+          type: string
+        heroTitleLine2Ar:
+          type: string
+        heroTitleLine2En:
+          type: string
+        heroTitleLine3Ar:
+          type: string
+        heroTitleLine3En:
+          type: string
+        heroSubtitleAr:
+          type: string
+        heroSubtitleEn:
+          type: string
+        heroCTATextAr:
+          type: string
+        heroCTATextEn:
+          type: string
+        marqueeTextAr:
+          type: string
+        marqueeTextEn:
+          type: string
+        offersSectionTitleAr:
+          type: string
+        offersSectionTitleEn:
+          type: string
+        footerTaglineAr:
+          type: string
+        footerTaglineEn:
           type: string
 
     AdminLoginInput:

@@ -62,6 +62,25 @@ export const settingsTable = pgTable("settings", {
   branchAddress: text("branch_address").notNull().default("Zefta, Nabatieh"),
   adminPin: text("admin_pin").notNull().default("1234"),
   heroImageUrl: text("hero_image_url"),
+  // Hero text
+  heroTitleLine1Ar: text("hero_title_line1_ar").notNull().default("مقرمش."),
+  heroTitleLine1En: text("hero_title_line1_en").notNull().default("CRISPY."),
+  heroTitleLine2Ar: text("hero_title_line2_ar").notNull().default("حار."),
+  heroTitleLine2En: text("hero_title_line2_en").notNull().default("SPICY."),
+  heroTitleLine3Ar: text("hero_title_line3_ar").notNull().default("لا يُقاوَم."),
+  heroTitleLine3En: text("hero_title_line3_en").notNull().default("IRRESISTIBLE."),
+  heroSubtitleAr: text("hero_subtitle_ar").notNull().default("أفضل دجاج مقلي في زفتا والجنوب. جرب الطعم الأصلي الذي لا يُنسى."),
+  heroSubtitleEn: text("hero_subtitle_en").notNull().default("The best fried chicken in Zefta and the South. Taste the unforgettable original flavor."),
+  heroCTATextAr: text("hero_cta_text_ar").notNull().default("اكتشف القائمة"),
+  heroCTATextEn: text("hero_cta_text_en").notNull().default("Explore Menu"),
+  // Marquee + offers section
+  marqueeTextAr: text("marquee_text_ar").notNull().default("مقرمش × حار × لذيذ × MR. DEEK × زفتا ×"),
+  marqueeTextEn: text("marquee_text_en").notNull().default("CRISPY × SPICY × TASTY × MR. DEEK × ZEFTA ×"),
+  offersSectionTitleAr: text("offers_section_title_ar").notNull().default("عروض ناااار"),
+  offersSectionTitleEn: text("offers_section_title_en").notNull().default("HOT OFFERS"),
+  // Footer
+  footerTaglineAr: text("footer_tagline_ar").notNull().default("مقرمش. حار. لا يُقاوَم."),
+  footerTaglineEn: text("footer_tagline_en").notNull().default("CRISPY. SPICY. IRRESISTIBLE."),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

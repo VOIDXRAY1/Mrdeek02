@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { useGetOffers } from '@workspace/api-client-react';
+import { useGetOffers, useGetSettings } from '@workspace/api-client-react';
 import { useAppStore } from '@/store/app';
 import heroBg from '../assets/hero-bg.jpg';
 
@@ -10,9 +10,17 @@ export default function Home() {
   const isAr = lang === 'ar';
   
   const { data: offers } = useGetOffers({ params: { activeOnly: true } });
+  const { data: settings } = useGetSettings();
 
-  // Fallback hero if generation hasn't completed or has an issue
-  const heroImage = heroBg;
+  const heroImage = settings?.heroImageUrl || heroBg;
+
+  const heroLine1 = isAr ? (settings?.heroTitleLine1Ar ?? 'مقرمش.') : (settings?.heroTitleLine1En ?? 'CRISPY.');
+  const heroLine2 = isAr ? (settings?.heroTitleLine2Ar ?? 'حار.') : (settings?.heroTitleLine2En ?? 'SPICY.');
+  const heroLine3 = isAr ? (settings?.heroTitleLine3Ar ?? 'لا يُقاوَم.') : (settings?.heroTitleLine3En ?? 'IRRESISTIBLE.');
+  const heroSubtitle = isAr ? (settings?.heroSubtitleAr ?? 'أفضل دجاج مقلي في زفتا والجنوب.') : (settings?.heroSubtitleEn ?? 'The best fried chicken in Zefta and the South.');
+  const heroCTA = isAr ? (settings?.heroCTATextAr ?? 'اكتشف القائمة') : (settings?.heroCTATextEn ?? 'Explore Menu');
+  const marqueeText = isAr ? (settings?.marqueeTextAr ?? 'مقرمش × حار × لذيذ × MR. DEEK × زفتا ×') : (settings?.marqueeTextEn ?? 'CRISPY × SPICY × TASTY × MR. DEEK × ZEFTA ×');
+  const offersSectionTitle = isAr ? (settings?.offersSectionTitleAr ?? 'عروض ناااار') : (settings?.offersSectionTitleEn ?? 'HOT OFFERS');
 
   return (
     <div className="flex flex-col">
@@ -42,9 +50,9 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               className="text-6xl md:text-8xl lg:text-[10rem] font-black uppercase italic tracking-tighter leading-none mb-6 text-shadow-strong"
             >
-              <span className="text-white block">{isAr ? 'مقرمش.' : 'CRISPY.'}</span>
-              <span className="text-primary block">{isAr ? 'حار.' : 'SPICY.'}</span>
-              <span className="text-white block">{isAr ? 'لا يُقاوَم.' : 'IRRESISTIBLE.'}</span>
+              <span className="text-white block">{heroLine1}</span>
+              <span className="text-primary block">{heroLine2}</span>
+              <span className="text-white block">{heroLine3}</span>
             </motion.h1>
             
             <motion.p 
@@ -53,9 +61,7 @@ export default function Home() {
               transition={{ delay: 0.6 }}
               className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mb-10"
             >
-              {isAr 
-                ? 'أفضل دجاج مقلي في زفتا والجنوب. جرب الطعم الأصلي الذي لا يُنسى.' 
-                : 'The best fried chicken in Zefta and the South. Taste the unforgettable original flavor.'}
+              {heroSubtitle}
             </motion.p>
             
             <motion.div
@@ -65,7 +71,7 @@ export default function Home() {
             >
               <Link href="/menu">
                 <Button className="h-16 px-12 text-2xl font-black uppercase rounded-sm bg-primary hover:bg-primary/90 text-white shadow-[0_0_40px_-10px_rgba(228,0,43,0.8)] hover:scale-105 transition-all">
-                  {isAr ? 'اكتشف القائمة' : 'Explore Menu'}
+                  {heroCTA}
                 </Button>
               </Link>
             </motion.div>
@@ -82,7 +88,7 @@ export default function Home() {
         >
           {Array.from({ length: 20 }).map((_, i) => (
             <span key={i} className="text-2xl font-black uppercase mx-4 text-black">
-              {isAr ? 'مقرمش × حار × لذيذ × MR. DEEK × زفتا ×' : 'CRISPY × SPICY × TASTY × MR. DEEK × ZEFTA ×'}
+              {marqueeText}
             </span>
           ))}
         </motion.div>
@@ -99,7 +105,7 @@ export default function Home() {
               className="mb-16 text-center"
             >
               <h2 className="text-5xl md:text-7xl font-black uppercase italic text-white mb-4">
-                {isAr ? 'عروض ناااار' : 'HOT OFFERS'}
+                {offersSectionTitle}
               </h2>
               <div className="w-24 h-2 bg-primary mx-auto"></div>
             </motion.div>

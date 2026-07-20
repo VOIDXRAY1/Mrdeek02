@@ -14,4 +14,20 @@ export interface SettingsUpdate {
   branchAddress?: string;
   adminPin?: string;
   heroImageUrl?: string;
+  heroTitleLine1Ar?: string;
+  heroTitleLine1En?: string;
+  heroTitleLine2Ar?: string;
+  heroTitleLine2En?: string;
+  heroTitleLine3Ar?: string;
+  heroTitleLine3En?: string;
+  heroSubtitleAr?: string;
+  heroSubtitleEn?: string;
+  heroCTATextAr?: string;
+  heroCTATextEn?: string;
+  marqueeTextAr?: string;
+  marqueeTextEn?: string;
+  offersSectionTitleAr?: string;
+  offersSectionTitleEn?: string;
+  footerTaglineAr?: string;
+  footerTaglineEn?: string;
 }

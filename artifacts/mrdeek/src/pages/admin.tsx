@@ -634,6 +634,8 @@ function SettingsAdmin() {
   const { data: settings } = useGetSettings();
   const updateMutation = useUpdateSettings();
 
+  const [heroImageUrl, setHeroImageUrl] = useState(settings?.heroImageUrl ?? '');
+
   const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -644,6 +646,23 @@ function SettingsAdmin() {
       instagramHandle: formData.get('instagramHandle') as string,
       branchAddress: formData.get('branchAddress') as string,
       adminPin: formData.get('adminPin') as string,
+      heroImageUrl: heroImageUrl || undefined,
+      heroTitleLine1Ar: formData.get('heroTitleLine1Ar') as string,
+      heroTitleLine1En: formData.get('heroTitleLine1En') as string,
+      heroTitleLine2Ar: formData.get('heroTitleLine2Ar') as string,
+      heroTitleLine2En: formData.get('heroTitleLine2En') as string,
+      heroTitleLine3Ar: formData.get('heroTitleLine3Ar') as string,
+      heroTitleLine3En: formData.get('heroTitleLine3En') as string,
+      heroSubtitleAr: formData.get('heroSubtitleAr') as string,
+      heroSubtitleEn: formData.get('heroSubtitleEn') as string,
+      heroCTATextAr: formData.get('heroCTATextAr') as string,
+      heroCTATextEn: formData.get('heroCTATextEn') as string,
+      marqueeTextAr: formData.get('marqueeTextAr') as string,
+      marqueeTextEn: formData.get('marqueeTextEn') as string,
+      offersSectionTitleAr: formData.get('offersSectionTitleAr') as string,
+      offersSectionTitleEn: formData.get('offersSectionTitleEn') as string,
+      footerTaglineAr: formData.get('footerTaglineAr') as string,
+      footerTaglineEn: formData.get('footerTaglineEn') as string,
     };
     updateMutation.mutate({ data }, { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() }); toast({ title: t('تم حفظ الإعدادات', 'Settings Saved') }); } });
   };
@@ -653,6 +672,97 @@ function SettingsAdmin() {
   return (
     <div className="bg-secondary p-6 rounded-2xl border border-border">
       <form onSubmit={handleSave} className="space-y-8">
+
+        {/* Hero Image */}
+        <div className="space-y-6 border-b border-border pb-8">
+          <h3 className="font-black text-2xl text-primary">صورة الخلفية (الهيرو)</h3>
+          <div className="space-y-3">
+            <Label className="text-base">صورة الخلفية الرئيسية</Label>
+            <ImageUpload value={heroImageUrl} onChange={setHeroImageUrl} />
+            {heroImageUrl && (
+              <div className="relative rounded-xl overflow-hidden h-40 border border-border">
+                <img src={heroImageUrl} alt="hero preview" className="w-full h-full object-cover" />
+                <button type="button" onClick={() => setHeroImageUrl('')} className="absolute top-2 left-2 bg-black/70 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs hover:bg-destructive transition-colors">✕</button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Hero Text */}
+        <div className="space-y-6 border-b border-border pb-8">
+          <h3 className="font-black text-2xl text-primary">نصوص الهيرو</h3>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">السطر الأول (أبيض)</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="heroTitleLine1Ar" defaultValue={settings.heroTitleLine1Ar} className="h-12 text-lg bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="heroTitleLine1En" defaultValue={settings.heroTitleLine1En} className="h-12 text-lg bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">السطر الثاني (أحمر)</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="heroTitleLine2Ar" defaultValue={settings.heroTitleLine2Ar} className="h-12 text-lg bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="heroTitleLine2En" defaultValue={settings.heroTitleLine2En} className="h-12 text-lg bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">السطر الثالث (أبيض)</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="heroTitleLine3Ar" defaultValue={settings.heroTitleLine3Ar} className="h-12 text-lg bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="heroTitleLine3En" defaultValue={settings.heroTitleLine3En} className="h-12 text-lg bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">النص الوصفي (تحت العنوان)</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Textarea name="heroSubtitleAr" defaultValue={settings.heroSubtitleAr} className="bg-background resize-none" rows={2} /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Textarea name="heroSubtitleEn" defaultValue={settings.heroSubtitleEn} className="bg-background resize-none" rows={2} dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">نص زر الطلب</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="heroCTATextAr" defaultValue={settings.heroCTATextAr} className="h-12 text-lg bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="heroCTATextEn" defaultValue={settings.heroCTATextEn} className="h-12 text-lg bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Marquee + Offers + Footer */}
+        <div className="space-y-6 border-b border-border pb-8">
+          <h3 className="font-black text-2xl text-primary">شريط المتحرك والأقسام</h3>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">الشريط المتحرك</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="marqueeTextAr" defaultValue={settings.marqueeTextAr} className="h-12 bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="marqueeTextEn" defaultValue={settings.marqueeTextEn} className="h-12 bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">عنوان قسم العروض</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="offersSectionTitleAr" defaultValue={settings.offersSectionTitleAr} className="h-12 bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="offersSectionTitleEn" defaultValue={settings.offersSectionTitleEn} className="h-12 bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-base text-muted-foreground">شعار الفوتر</Label>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1"><Label className="text-sm">عربي</Label><Input name="footerTaglineAr" defaultValue={settings.footerTaglineAr} className="h-12 bg-background" /></div>
+              <div className="space-y-1"><Label className="text-sm">English</Label><Input name="footerTaglineEn" defaultValue={settings.footerTaglineEn} className="h-12 bg-background" dir="ltr" /></div>
+            </div>
+          </div>
+        </div>
+
+        {/* Restaurant Info */}
         <div className="space-y-6 border-b border-border pb-8">
           <h3 className="font-black text-2xl text-primary">معلومات المطعم</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -661,6 +771,8 @@ function SettingsAdmin() {
             <div className="space-y-2 md:col-span-2"><Label className="text-base">العنوان (الفرع)</Label><Input name="branchAddress" defaultValue={settings.branchAddress} required className="h-12 text-lg bg-background" /></div>
           </div>
         </div>
+
+        {/* Social */}
         <div className="space-y-6 border-b border-border pb-8">
           <h3 className="font-black text-2xl text-primary">تواصل اجتماعي</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -674,6 +786,8 @@ function SettingsAdmin() {
             <div className="space-y-2"><Label className="text-base">حساب إنستغرام (بدون @)</Label><Input name="instagramHandle" defaultValue={settings.instagramHandle} className="h-12 text-lg bg-background text-left" dir="ltr" /></div>
           </div>
         </div>
+
+        {/* Security */}
         <div className="space-y-6 pb-4">
           <h3 className="font-black text-2xl text-destructive">الأمان</h3>
           <div className="space-y-2 max-w-sm">
@@ -681,6 +795,7 @@ function SettingsAdmin() {
             <Input name="adminPin" defaultValue={settings.adminPin} pattern="[0-9]{4}" maxLength={4} required className="font-mono text-3xl tracking-[0.5em] text-center h-16 bg-background" />
           </div>
         </div>
+
         <Button type="submit" className="w-full h-16 text-2xl font-black rounded-xl" disabled={updateMutation.isPending}>حفظ جميع الإعدادات</Button>
       </form>
     </div>

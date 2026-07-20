@@ -318,6 +318,22 @@ export const GetSettingsResponse = zod.object({
   "branchAddress": zod.string(),
   "adminPin": zod.string(),
   "heroImageUrl": zod.string().nullish(),
+  "heroTitleLine1Ar": zod.string().optional(),
+  "heroTitleLine1En": zod.string().optional(),
+  "heroTitleLine2Ar": zod.string().optional(),
+  "heroTitleLine2En": zod.string().optional(),
+  "heroTitleLine3Ar": zod.string().optional(),
+  "heroTitleLine3En": zod.string().optional(),
+  "heroSubtitleAr": zod.string().optional(),
+  "heroSubtitleEn": zod.string().optional(),
+  "heroCTATextAr": zod.string().optional(),
+  "heroCTATextEn": zod.string().optional(),
+  "marqueeTextAr": zod.string().optional(),
+  "marqueeTextEn": zod.string().optional(),
+  "offersSectionTitleAr": zod.string().optional(),
+  "offersSectionTitleEn": zod.string().optional(),
+  "footerTaglineAr": zod.string().optional(),
+  "footerTaglineEn": zod.string().optional(),
   "updatedAt": zod.string()
 })
 
@@ -332,7 +348,23 @@ export const UpdateSettingsBody = zod.object({
   "restaurantNameEn": zod.string().optional(),
   "branchAddress": zod.string().optional(),
   "adminPin": zod.string().optional(),
-  "heroImageUrl": zod.string().optional()
+  "heroImageUrl": zod.string().optional(),
+  "heroTitleLine1Ar": zod.string().optional(),
+  "heroTitleLine1En": zod.string().optional(),
+  "heroTitleLine2Ar": zod.string().optional(),
+  "heroTitleLine2En": zod.string().optional(),
+  "heroTitleLine3Ar": zod.string().optional(),
+  "heroTitleLine3En": zod.string().optional(),
+  "heroSubtitleAr": zod.string().optional(),
+  "heroSubtitleEn": zod.string().optional(),
+  "heroCTATextAr": zod.string().optional(),
+  "heroCTATextEn": zod.string().optional(),
+  "marqueeTextAr": zod.string().optional(),
+  "marqueeTextEn": zod.string().optional(),
+  "offersSectionTitleAr": zod.string().optional(),
+  "offersSectionTitleEn": zod.string().optional(),
+  "footerTaglineAr": zod.string().optional(),
+  "footerTaglineEn": zod.string().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -344,6 +376,22 @@ export const UpdateSettingsResponse = zod.object({
   "branchAddress": zod.string(),
   "adminPin": zod.string(),
   "heroImageUrl": zod.string().nullish(),
+  "heroTitleLine1Ar": zod.string().optional(),
+  "heroTitleLine1En": zod.string().optional(),
+  "heroTitleLine2Ar": zod.string().optional(),
+  "heroTitleLine2En": zod.string().optional(),
+  "heroTitleLine3Ar": zod.string().optional(),
+  "heroTitleLine3En": zod.string().optional(),
+  "heroSubtitleAr": zod.string().optional(),
+  "heroSubtitleEn": zod.string().optional(),
+  "heroCTATextAr": zod.string().optional(),
+  "heroCTATextEn": zod.string().optional(),
+  "marqueeTextAr": zod.string().optional(),
+  "marqueeTextEn": zod.string().optional(),
+  "offersSectionTitleAr": zod.string().optional(),
+  "offersSectionTitleEn": zod.string().optional(),
+  "footerTaglineAr": zod.string().optional(),
+  "footerTaglineEn": zod.string().optional(),
   "updatedAt": zod.string()
 })
 
