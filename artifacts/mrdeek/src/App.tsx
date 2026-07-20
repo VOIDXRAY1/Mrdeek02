@@ -7,7 +7,6 @@ import Menu from '@/pages/menu';
 import Admin from '@/pages/admin';
 import Location from '@/pages/location';
 import Navbar from '@/components/navbar';
-import Footer from '@/components/footer';
 import FloatingSocials from '@/components/floating-socials';
 import CartFloatingButton from '@/components/cart-floating-button';
 import CartDrawer from '@/components/cart-drawer';
@@ -40,7 +39,6 @@ function App() {
             <main className="flex flex-col pt-16 pb-14">
               <Router />
             </main>
-            <Footer />
             <FloatingSocials />
             <CartFloatingButton />
             <CartDrawer />
